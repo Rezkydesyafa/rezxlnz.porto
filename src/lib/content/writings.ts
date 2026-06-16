@@ -1,12 +1,15 @@
 import 'server-only';
 
 import path from 'path';
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { unstable_cache } from 'next/cache';
+import { createPublicClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { getMDXData } from '@/lib/mdx';
 import { queryWithFallback } from './util';
 import { applyWritingTranslation } from './translations';
 import type { Writing, WritingTranslation } from './types';
 import type { Locale } from '@/lib/dictionaries';
+
+const REVALIDATE_SECONDS = 3600;
 
 function mdxToWritings(): Writing[] {
   const dir = path.join(process.cwd(), 'content', 'writings');
@@ -42,7 +45,7 @@ async function getWritingTranslationMap(
   }
 
   try {
-    const supabase = await createClient();
+    const supabase = createPublicClient();
     const { data, error } = await supabase
       .from('writing_translations')
       .select('*')
@@ -75,25 +78,57 @@ async function applyWritingTranslations(
   );
 }
 
-export async function getWritings(locale: Locale = 'en'): Promise<Writing[]> {
+async function loadWritings(locale: Locale): Promise<Writing[]> {
   if (isSupabaseConfigured()) {
-    const result = await queryWithFallback<Writing[] | null>(
-      async () => {
-        const supabase = await createClient();
-        const { data, error } = await supabase
-          .from('writings')
-          .select('*')
-          .eq('published', true)
-          .order('date', { ascending: false });
-        if (error) throw error;
-        return data && data.length > 0 ? (data as Writing[]) : null;
-      },
-      null,
-    );
+    const result = await queryWithFallback<Writing[] | null>(async () => {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from('writings')
+        .select('*')
+        .eq('published', true)
+        .order('date', { ascending: false });
+      if (error) throw error;
+      return data && data.length > 0 ? (data as Writing[]) : null;
+    }, null);
     if (result) return applyWritingTranslations(result, locale);
   }
   return mdxToWritings();
 }
+
+async function loadWritingBySlug(
+  slug: string,
+  locale: Locale,
+): Promise<Writing | null> {
+  if (isSupabaseConfigured()) {
+    const result = await queryWithFallback<Writing | null>(async () => {
+      const supabase = createPublicClient();
+      const { data, error } = await supabase
+        .from('writings')
+        .select('*')
+        .eq('slug', slug)
+        .eq('published', true)
+        .maybeSingle();
+      if (error) throw error;
+      return (data as Writing) ?? null;
+    }, null);
+    if (result) {
+      const translations = await getWritingTranslationMap([result.id], locale);
+      return applyWritingTranslation(result, translations.get(result.id));
+    }
+  }
+  return mdxToWritings().find((w) => w.slug === slug) ?? null;
+}
+
+// -----------------------------------------------------------------
+// Cached public API. `tags: ['writings']` is invalidated from the admin
+// actions (saveWriting / deleteWriting / setWritingFeatured).
+// -----------------------------------------------------------------
+
+export const getWritings = unstable_cache(
+  (locale: Locale = 'en') => loadWritings(locale),
+  ['content:writings'],
+  { revalidate: REVALIDATE_SECONDS, tags: ['writings'] },
+);
 
 export async function getFeaturedWritings(
   limit = 2,
@@ -104,30 +139,8 @@ export async function getFeaturedWritings(
   return (featured.length > 0 ? featured : all).slice(0, limit);
 }
 
-export async function getWritingBySlug(
-  slug: string,
-  locale: Locale = 'en',
-): Promise<Writing | null> {
-  if (isSupabaseConfigured()) {
-    const result = await queryWithFallback<Writing | null>(
-      async () => {
-        const supabase = await createClient();
-        const { data, error } = await supabase
-          .from('writings')
-          .select('*')
-          .eq('slug', slug)
-          .eq('published', true)
-          .maybeSingle();
-        if (error) throw error;
-        return (data as Writing) ?? null;
-      },
-      null,
-    );
-    if (result) {
-      const translations = await getWritingTranslationMap([result.id], locale);
-      return applyWritingTranslation(result, translations.get(result.id));
-    }
-  }
-  const writing = mdxToWritings().find((w) => w.slug === slug) ?? null;
-  return writing;
-}
+export const getWritingBySlug = unstable_cache(
+  (slug: string, locale: Locale = 'en') => loadWritingBySlug(slug, locale),
+  ['content:writing-by-slug'],
+  { revalidate: REVALIDATE_SECONDS, tags: ['writings'] },
+);

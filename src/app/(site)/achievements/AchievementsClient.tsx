@@ -12,6 +12,7 @@ import {
 import { AnimatePresence } from 'framer-motion';
 import AchievementModal from './AchievementModal';
 import { useI18n } from '@/components/I18nProvider';
+import { isOptimizableImage } from '@/lib/site-url';
 import type { Achievement } from '@/lib/content/types';
 
 interface MappedAchievement {
@@ -52,7 +53,7 @@ function AchievementCard({
             fill
             sizes='(min-width: 640px) 320px, 100vw'
             className='object-cover transition-transform duration-500 group-hover:scale-105'
-            unoptimized
+            unoptimized={!isOptimizableImage(achievement.image)}
           />
         ) : (
           <div className='absolute inset-0 flex items-center justify-center text-gray-400 dark:text-gray-600 font-mono text-[8px] uppercase tracking-widest'>

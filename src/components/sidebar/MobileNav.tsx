@@ -7,6 +7,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Menu } from '@/components/sidebar/Menu';
 import { useI18n } from '@/components/I18nProvider';
 import LanguageToggle from '@/components/ui/LanguageToggle';
+import { isOptimizableImage } from '@/lib/site-url';
 import dynamic from 'next/dynamic';
 import type { SiteSettings } from '@/lib/content/types';
 
@@ -68,7 +69,7 @@ export function MobileNav({ settings }: { settings: SiteSettings }) {
               alt='Profile'
               fill
               className='object-cover grayscale hover:grayscale-0 transition-all duration-300'
-              unoptimized={profileImage.startsWith('http')}
+              unoptimized={!isOptimizableImage(profileImage)}
             />
           </div>
           <span className='max-w-28 truncate font-bold text-sm tracking-tight'>

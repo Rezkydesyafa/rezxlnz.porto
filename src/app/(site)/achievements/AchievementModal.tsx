@@ -1,6 +1,7 @@
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ExternalLink, X } from 'lucide-react';
+import { isOptimizableImage } from '@/lib/site-url';
 
 interface ModalAchievement {
   certNumber: string;
@@ -51,7 +52,7 @@ export default function AchievementModal({
                 fill
                 sizes='(min-width: 768px) 510px, 100vw'
                 className='object-contain'
-                unoptimized
+                unoptimized={!isOptimizableImage(achievement.image)}
               />
             ) : (
               <div className='absolute inset-0 flex items-center justify-center text-gray-400 dark:text-gray-600 font-mono text-xs uppercase tracking-widest'>

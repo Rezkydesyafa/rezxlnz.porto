@@ -11,6 +11,7 @@ import {
   Folder,
 } from 'lucide-react';
 import { useI18n } from '@/components/I18nProvider';
+import { isOptimizableImage } from '@/lib/site-url';
 import type { Project } from '@/lib/content/types';
 export default function ProjectsLayout({ projects }: { projects: Project[] }) {
   const { t } = useI18n();
@@ -68,7 +69,9 @@ export default function ProjectsLayout({ projects }: { projects: Project[] }) {
                       src={project.image_url}
                       alt={project.title}
                       fill
+                      sizes='(min-width: 640px) 50vw, 100vw'
                       className='object-fill'
+                      unoptimized={!isOptimizableImage(project.image_url)}
                     />
                   )}
                 </div>

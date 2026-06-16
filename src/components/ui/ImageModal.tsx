@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
+import { isOptimizableImage } from '@/lib/site-url';
 
 interface ImageModalProps {
   src: string;
@@ -12,6 +13,7 @@ interface ImageModalProps {
 
 export function ImageModal({ src, alt }: ImageModalProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const noOpt = !isOptimizableImage(src);
 
   return (
     <>
@@ -27,7 +29,7 @@ export function ImageModal({ src, alt }: ImageModalProps) {
           fill
           sizes='(min-width: 1024px) 640px, 100vw'
           className='object-contain transition-transform duration-300 hover:scale-105'
-          unoptimized
+          unoptimized={noOpt}
         />
       </button>
 
@@ -63,7 +65,7 @@ export function ImageModal({ src, alt }: ImageModalProps) {
                   fill
                   sizes='100vw'
                   className='object-contain rounded-lg shadow-2xl ring-1 ring-white/10'
-                  unoptimized
+                  unoptimized={noOpt}
                 />
               </div>
             </motion.div>

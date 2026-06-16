@@ -1,6 +1,6 @@
 'use server';
 
-import { revalidatePath } from 'next/cache';
+import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
 import {
@@ -268,6 +268,7 @@ export async function saveProject(formData: FormData) {
   revalidatePath(`/projects/${slug}`);
   revalidatePath('/admin/projects');
   revalidatePath(`/admin/projects/${projectId}`);
+  updateTag('projects');
   redirect(withFlash('/admin/projects', id ? 'Project updated' : 'Project created'));
 }
 
@@ -279,6 +280,7 @@ export async function deleteProject(id: string) {
   revalidatePath('/');
   revalidatePath('/projects');
   revalidatePath('/admin/projects');
+  updateTag('projects');
 }
 
 // -----------------------------------------------------------------
@@ -360,6 +362,7 @@ export async function saveWriting(formData: FormData) {
   revalidatePath(`/writings/${slug}`);
   revalidatePath('/admin/writings');
   revalidatePath(`/admin/writings/${writingId}`);
+  updateTag('writings');
   redirect(withFlash('/admin/writings', id ? 'Writing updated' : 'Writing created'));
 }
 
@@ -371,6 +374,7 @@ export async function deleteWriting(id: string) {
   revalidatePath('/');
   revalidatePath('/writings');
   revalidatePath('/admin/writings');
+  updateTag('writings');
 }
 
 // -----------------------------------------------------------------
@@ -414,6 +418,7 @@ export async function saveAchievement(formData: FormData) {
   revalidatePath('/achievements');
   revalidatePath('/about');
   revalidatePath('/admin/achievements');
+  updateTag('achievements');
   redirect(
     withFlash('/admin/achievements', id ? 'Achievement updated' : 'Achievement created'),
   );
@@ -426,6 +431,7 @@ export async function deleteAchievement(id: string) {
   if (error) throw new Error(error.message);
   revalidatePath('/achievements');
   revalidatePath('/admin/achievements');
+  updateTag('achievements');
 }
 
 // -----------------------------------------------------------------
@@ -725,6 +731,7 @@ export async function setProjectFeatured(id: string, featured: boolean) {
   revalidatePath('/');
   revalidatePath('/admin/home');
   revalidatePath('/admin/projects');
+  updateTag('projects');
 }
 
 export async function setWritingFeatured(id: string, featured: boolean) {
@@ -738,6 +745,7 @@ export async function setWritingFeatured(id: string, featured: boolean) {
   revalidatePath('/');
   revalidatePath('/admin/home');
   revalidatePath('/admin/writings');
+  updateTag('writings');
 }
 
 // -----------------------------------------------------------------

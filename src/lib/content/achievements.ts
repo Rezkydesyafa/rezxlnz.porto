@@ -1,20 +1,27 @@
 import 'server-only';
 
-import { createClient, isSupabaseConfigured } from '@/lib/supabase/server';
+import { unstable_cache } from 'next/cache';
+import { createPublicClient, isSupabaseConfigured } from '@/lib/supabase/server';
 import { queryWithFallback } from './util';
 import type { Achievement } from './types';
+
+const REVALIDATE_SECONDS = 3600;
 
 /**
  * Achievements. Reads the new `achievements` table when available,
  * otherwise falls back to the legacy `certificates` table so the
  * existing data keeps showing during migration.
+ *
+ * Cached in the Next Data Cache (tag `achievements`) and invalidated from
+ * the admin save/delete actions, so the public page stops querying Supabase
+ * on every request.
  */
-export async function getAchievements(): Promise<Achievement[]> {
+async function loadAchievements(): Promise<Achievement[]> {
   if (!isSupabaseConfigured()) return [];
 
   return queryWithFallback<Achievement[]>(
     async () => {
-      const supabase = await createClient();
+      const supabase = createPublicClient();
 
       // Prefer the new achievements table.
       const { data, error } = await supabase
@@ -69,3 +76,8 @@ export async function getAchievements(): Promise<Achievement[]> {
     [],
   );
 }
+
+export const getAchievements = unstable_cache(loadAchievements, ['content:achievements'], {
+  revalidate: REVALIDATE_SECONDS,
+  tags: ['achievements'],
+});

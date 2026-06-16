@@ -17,6 +17,7 @@ import {
   type LucideIcon,
 } from 'lucide-react';
 import { useI18n } from '@/components/I18nProvider';
+import { isOptimizableImage } from '@/lib/site-url';
 import type { SiteSettings, UsesGroup } from '@/lib/content/types';
 
 const icons = [
@@ -70,7 +71,7 @@ export default function UsesClient({
             fill
             className='object-cover grayscale hover:grayscale-0 transition-all duration-300'
             priority
-            unoptimized={setupImage.startsWith('http')}
+            unoptimized={!isOptimizableImage(setupImage)}
           />
         </div>
       </div>

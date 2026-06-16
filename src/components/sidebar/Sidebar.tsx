@@ -6,6 +6,7 @@ import { Search } from 'lucide-react';
 import { Menu } from '@/components/sidebar/Menu';
 import { useI18n } from '@/components/I18nProvider';
 import LanguageToggle from '@/components/ui/LanguageToggle';
+import { isOptimizableImage } from '@/lib/site-url';
 import type { SiteSettings } from '@/lib/content/types';
 const ThemeToggle = dynamic(() => import('@/components/ui/ThemeToggle'), {
   ssr: false,
@@ -45,7 +46,7 @@ export function Sidebar({ settings }: { settings: SiteSettings }) {
             alt='Profile'
             fill
             className='object-cover grayscale hover:grayscale-0 transition-all duration-300'
-            unoptimized={profileImage.startsWith('http')}
+            unoptimized={!isOptimizableImage(profileImage)}
           />
         </div>
 

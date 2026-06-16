@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient as createSupabaseClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 
 /**
@@ -29,6 +30,23 @@ export async function createClient() {
         },
       },
     },
+  );
+}
+
+/**
+ * Cookie-less anon Supabase client for PUBLIC reads.
+ *
+ * Because it never touches cookies()/headers(), the queries it runs can be
+ * wrapped in `unstable_cache` (Next Data Cache). RLS still applies via the
+ * anon key, so it can only read published content — exactly what the public
+ * site needs. Never use this for anything that depends on the visitor's
+ * session; use createClient() for that.
+ */
+export function createPublicClient() {
+  return createSupabaseClient(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    { auth: { persistSession: false, autoRefreshToken: false } },
   );
 }
 
