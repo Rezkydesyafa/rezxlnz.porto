@@ -7,8 +7,9 @@ import { TextInput, Textarea, TagInput, PublishToggle } from '@/components/admin
 import ImageUpload from '@/components/admin/ImageUpload';
 import MarkdownEditor from '@/components/admin/MarkdownEditor';
 import SubmitButton from '@/components/admin/SubmitButton';
+import GalleryEditor from './GalleryEditor';
 import { saveProject } from '@/lib/admin/actions';
-import type { Project, ProjectTranslation } from '@/lib/content/types';
+import type { Project, ProjectImage, ProjectTranslation } from '@/lib/content/types';
 
 function slugify(input: string) {
   return input
@@ -22,9 +23,11 @@ function slugify(input: string) {
 export default function ProjectForm({
   project,
   translation,
+  images,
 }: {
   project?: Project;
   translation?: ProjectTranslation | null;
+  images?: ProjectImage[];
 }) {
   const [title, setTitle] = useState(project?.title ?? '');
   const [slug, setSlug] = useState(project?.slug ?? '');
@@ -170,6 +173,8 @@ export default function ProjectForm({
               defaultTags={translation?.tags ?? []}
             />
           </section>
+
+          <GalleryEditor initialImages={images} />
         </div>
 
         {/* Sidebar column */}

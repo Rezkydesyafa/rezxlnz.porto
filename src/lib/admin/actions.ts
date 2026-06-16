@@ -54,6 +54,49 @@ function jsonArray(fd: FormData, key: string): string[] {
   }
 }
 
+interface IncomingGalleryImage {
+  id?: string;
+  image_url: string;
+  caption: string | null;
+  sort_order: number;
+}
+
+/**
+ * Parse the JSON gallery payload submitted from <GalleryEditor />.
+ * Drops empty / malformed entries and trims to MAX_IMAGES.
+ */
+const MAX_GALLERY_IMAGES = 6;
+
+function parseGalleryPayload(fd: FormData): IncomingGalleryImage[] {
+  const raw = fd.get('gallery_images');
+  if (!raw) return [];
+  try {
+    const parsed = JSON.parse(String(raw));
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .map((item, idx): IncomingGalleryImage | null => {
+        if (!item || typeof item !== 'object') return null;
+        const url = typeof item.image_url === 'string' ? item.image_url.trim() : '';
+        if (!url) return null;
+        const captionRaw =
+          typeof item.caption === 'string' ? item.caption.trim() : '';
+        return {
+          id: typeof item.id === 'string' && item.id ? item.id : undefined,
+          image_url: url,
+          caption: captionRaw === '' ? null : captionRaw,
+          sort_order:
+            typeof item.sort_order === 'number' && Number.isFinite(item.sort_order)
+              ? item.sort_order
+              : idx,
+        };
+      })
+      .filter((x): x is IncomingGalleryImage => x !== null)
+      .slice(0, MAX_GALLERY_IMAGES);
+  } catch {
+    return [];
+  }
+}
+
 function slugify(input: string): string {
   return input
     .toLowerCase()
@@ -157,6 +200,69 @@ export async function saveProject(formData: FormData) {
     if (error) throw new Error(error.message);
   }
 
+  // -----------------------------------------------------------------
+  // Gallery images: diff the submitted list against existing rows.
+  //   - rows missing from the submission → delete
+  //   - rows with a matching id → update caption / order / url
+  //   - rows without an id → insert
+  // Submitted up to MAX_GALLERY_IMAGES entries from <GalleryEditor />.
+  // -----------------------------------------------------------------
+  if (formData.has('gallery_images')) {
+    const incoming = parseGalleryPayload(formData);
+
+    const { data: existingRows, error: fetchErr } = await supabase
+      .from('project_images')
+      .select('id')
+      .eq('project_id', projectId);
+    if (fetchErr) throw new Error(fetchErr.message);
+
+    const existingIds = new Set(
+      (existingRows ?? []).map((r) => r.id as string),
+    );
+    const keptIds = new Set(
+      incoming.map((i) => i.id).filter((id): id is string => Boolean(id)),
+    );
+    const toDelete = [...existingIds].filter((id) => !keptIds.has(id));
+
+    if (toDelete.length > 0) {
+      const { error } = await supabase
+        .from('project_images')
+        .delete()
+        .in('id', toDelete);
+      if (error) throw new Error(error.message);
+    }
+
+    const toUpdate = incoming.filter(
+      (i) => i.id && existingIds.has(i.id),
+    );
+    for (const item of toUpdate) {
+      const { error } = await supabase
+        .from('project_images')
+        .update({
+          image_url: item.image_url,
+          caption: item.caption,
+          sort_order: item.sort_order,
+        })
+        .eq('id', item.id!);
+      if (error) throw new Error(error.message);
+    }
+
+    const toInsert = incoming
+      .filter((i) => !i.id)
+      .map((i) => ({
+        project_id: projectId,
+        image_url: i.image_url,
+        caption: i.caption,
+        sort_order: i.sort_order,
+      }));
+    if (toInsert.length > 0) {
+      const { error } = await supabase
+        .from('project_images')
+        .insert(toInsert);
+      if (error) throw new Error(error.message);
+    }
+  }
+
   revalidatePath('/');
   revalidatePath('/projects');
   revalidatePath(`/projects/${slug}`);
@@ -173,31 +279,6 @@ export async function deleteProject(id: string) {
   revalidatePath('/');
   revalidatePath('/projects');
   revalidatePath('/admin/projects');
-}
-
-export async function saveProjectImage(formData: FormData) {
-  await assertAdmin();
-  const supabase = createAdminClient();
-  const projectId = str(formData, 'project_id');
-  const imageUrl = str(formData, 'image_url');
-  if (!projectId || !imageUrl) throw new Error('Image is required');
-
-  const { error } = await supabase.from('project_images').insert({
-    project_id: projectId,
-    image_url: imageUrl,
-    caption: str(formData, 'caption'),
-    sort_order: num(formData, 'sort_order'),
-  });
-  if (error) throw new Error(error.message);
-  revalidatePath(`/admin/projects/${projectId}`);
-}
-
-export async function deleteProjectImage(id: string, projectId: string) {
-  await assertAdmin();
-  const supabase = createAdminClient();
-  const { error } = await supabase.from('project_images').delete().eq('id', id);
-  if (error) throw new Error(error.message);
-  revalidatePath(`/admin/projects/${projectId}`);
 }
 
 // -----------------------------------------------------------------

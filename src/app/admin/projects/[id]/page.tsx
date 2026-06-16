@@ -5,7 +5,6 @@ import {
   getProjectTranslationAdmin,
 } from '@/lib/admin/queries';
 import ProjectForm from '../ProjectForm';
-import ProjectGallery from '../ProjectGallery';
 
 export const dynamic = 'force-dynamic';
 
@@ -24,9 +23,10 @@ export default async function EditProjectPage({
   ]);
 
   return (
-    <div className='flex flex-col gap-8'>
-      <ProjectForm project={project} translation={translation} />
-      <ProjectGallery projectId={id} images={images} />
-    </div>
+    <ProjectForm
+      project={project}
+      translation={translation}
+      images={images}
+    />
   );
 }
