@@ -4,7 +4,6 @@ import { useEffect, useState } from 'react';
 import { motion, useMotionValue, useSpring } from 'framer-motion';
 
 export default function CustomCursor() {
-  const [mounted, setMounted] = useState(false);
   const [isHovering, setIsHovering] = useState(false);
   const [isVisible, setIsVisible] = useState(false);
   const [isNoInvert, setIsNoInvert] = useState(false);
@@ -23,12 +22,6 @@ export default function CustomCursor() {
   const cursorYSpringOuter = useSpring(cursorY, springConfigOuter);
 
   useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
     // Check if device supports hover (not a touch screen)
     const isTouchDevice =
       'ontouchstart' in window ||
@@ -77,10 +70,8 @@ export default function CustomCursor() {
       document.removeEventListener('mouseleave', handleMouseLeave);
       document.removeEventListener('mouseenter', handleMouseEnter);
     };
-  }, [isVisible, cursorX, cursorY, mounted]);
+  }, [isVisible, cursorX, cursorY]);
 
-  // Don't render anything until mounted on the client to prevent hydration mismatch
-  if (!mounted) return null;
   if (!isVisible) return null;
 
   return (

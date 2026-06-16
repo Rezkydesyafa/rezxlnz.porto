@@ -23,7 +23,9 @@ export default async function handler(
     if (error) throw error;
 
     return res.status(200).json(certificates);
-  } catch (error: any) {
-    return res.status(500).json({ message: error.message });
+  } catch (error) {
+    const message =
+      error instanceof Error ? error.message : 'Failed to load certificates';
+    return res.status(500).json({ message });
   }
 }

@@ -31,3 +31,191 @@ body {
     background-color 0.5s ease-in-out,
     color 0.5s ease-in-out;
 }
+
+.resume-document {
+  line-height: 1.55;
+}
+
+.resume-heading {
+  border-bottom: 1px solid rgb(229 231 235);
+  padding-bottom: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1.25;
+  text-transform: uppercase;
+}
+
+:root[class~='dark'] .resume-heading {
+  border-color: rgb(31 41 55);
+}
+
+.resume-item {
+  break-inside: avoid;
+}
+
+@media print {
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  body {
+    transition: none !important;
+  }
+
+  [data-print-hidden='true'] {
+    display: none !important;
+  }
+
+  .resume-page {
+    margin: 0 !important;
+    max-width: none !important;
+    padding: 0 !important;
+    width: 100% !important;
+  }
+
+  .resume-document {
+    background: #ffffff !important;
+    border: 0 !important;
+    box-sizing: border-box;
+    box-shadow: none !important;
+    color: #000000 !important;
+    font-size: 10pt;
+    line-height: 1.38;
+    overflow: visible !important;
+    padding: 12mm !important;
+    width: 100% !important;
+  }
+
+  .resume-document a {
+    color: #000000 !important;
+    text-decoration: none;
+  }
+
+  .resume-section {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  .resume-item,
+  .resume-document li {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .resume-section:not(:first-child) {
+    margin-top: 11pt !important;
+  }
+
+  .resume-heading {
+    border-color: #000000 !important;
+    font-size: 10.5pt !important;
+    letter-spacing: 0.04em;
+    padding-bottom: 3pt;
+    break-after: avoid;
+    page-break-after: avoid;
+  }
+
+  .resume-document ul {
+    margin-top: 4pt !important;
+  }
+
+  .resume-document .justify-between {
+    justify-content: flex-start !important;
+  }
+
+  .resume-document .justify-between > :last-child {
+    margin-left: auto;
+    max-width: 42%;
+    padding-left: 8pt;
+    text-align: right;
+    white-space: normal;
+  }
+}
+
+/* ---------------------------------------------------------------
+   Branded loader / UI animations
+   --------------------------------------------------------------- */
+
+/* Sliding shimmer for the loading progress bar */
+@keyframes loader-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(400%);
+  }
+}
+
+/* Soft blinking caret */
+@keyframes caret-blink {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0;
+  }
+}
+
+/* Monogram breathing pulse */
+@keyframes mono-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(0.94);
+    opacity: 0.6;
+  }
+}
+
+/* Staggered dots */
+@keyframes dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.3;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+/* Toast enter */
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-loader-sweep {
+  animation: loader-sweep 1.1s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.animate-caret-blink {
+  animation: caret-blink 1s step-end infinite;
+}
+.animate-mono-pulse {
+  animation: mono-pulse 1.6s ease-in-out infinite;
+}
+.animate-dot-bounce {
+  animation: dot-bounce 1.2s ease-in-out infinite;
+}
+.animate-toast-in {
+  animation: toast-in 0.25s cubic-bezier(0.21, 1.02, 0.73, 1) both;
+}

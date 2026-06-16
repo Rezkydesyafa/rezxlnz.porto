@@ -2,20 +2,18 @@ import fs from 'fs';
 import path from 'path';
 import matter from 'gray-matter';
 
-type ContentType = 'projects' | 'writings';
-
 export interface MDXMetadata {
   title: string;
   date?: string;
   description?: string;
   tags?: string[];
-  [key: string]: any;
+  [key: string]: unknown;
 }
 
 export function getMDXFiles(dir: string) {
   try {
     return fs.readdirSync(dir).filter((file) => path.extname(file) === '.mdx');
-  } catch (error) {
+  } catch {
     return [];
   }
 }

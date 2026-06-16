@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { X } from 'lucide-react';
@@ -14,12 +15,21 @@ export function ImageModal({ src, alt }: ImageModalProps) {
 
   return (
     <>
-      <img
-        src={src}
-        alt={alt}
-        className='w-full h-full object-contain p-2 m-0 rounded cursor-zoom-in transition-transform duration-300 hover:scale-105'
+      <button
+        type='button'
+        className='relative h-full w-full cursor-zoom-in overflow-hidden rounded p-2'
         onClick={() => setIsOpen(true)}
-      />
+        aria-label='Open image preview'
+      >
+        <Image
+          src={src}
+          alt={alt}
+          fill
+          sizes='(min-width: 1024px) 640px, 100vw'
+          className='object-contain transition-transform duration-300 hover:scale-105'
+          unoptimized
+        />
+      </button>
 
       <AnimatePresence>
         {isOpen && (
@@ -46,11 +56,16 @@ export function ImageModal({ src, alt }: ImageModalProps) {
                 <X className='w-5 h-5' />
               </button>
 
-              <img
-                src={src}
-                alt={alt}
-                className='max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl ring-1 ring-white/10'
-              />
+              <div className='relative h-[85vh] w-full'>
+                <Image
+                  src={src}
+                  alt={alt}
+                  fill
+                  sizes='100vw'
+                  className='object-contain rounded-lg shadow-2xl ring-1 ring-white/10'
+                  unoptimized
+                />
+              </div>
             </motion.div>
           </div>
         )}

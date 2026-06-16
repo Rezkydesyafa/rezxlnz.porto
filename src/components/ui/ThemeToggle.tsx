@@ -3,52 +3,55 @@
 import { useTheme } from 'next-themes';
 import { Sun, Moon } from 'lucide-react';
 import { motion } from 'framer-motion';
-import { useState, useEffect } from 'react';
+import { useSyncExternalStore } from 'react';
 
 export default function ThemeToggle() {
   const { setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const isDark = resolvedTheme === 'dark';
 
   if (!mounted) {
     return (
-      <div className='w-[72px] h-9 rounded-full bg-gray-100 dark:bg-[#151515] border border-gray-200/60 dark:border-gray-800/60 shadow-inner' />
+      <div className='h-9 w-16 rounded-full bg-gray-100 dark:bg-[#151515] border border-gray-200/60 dark:border-gray-800/60 shadow-inner' />
     );
   }
 
   return (
-    <div
-      className='relative flex items-center p-1 w-[72px] h-9 rounded-full bg-gray-100 dark:bg-[#151515] border border-gray-200/60 dark:border-gray-800/60 shadow-inner cursor-pointer'
-      onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
+    <button
+      type='button'
+      role='switch'
+      aria-label='Toggle dark mode'
+      aria-checked={isDark}
+      className='relative h-9 w-16 shrink-0 rounded-full border border-gray-200/70 bg-gray-100 p-1 shadow-inner outline-none transition-colors hover:border-gray-300 focus-visible:ring-2 focus-visible:ring-gray-400/40 dark:border-gray-800/70 dark:bg-[#151515] dark:hover:border-gray-700 no-cursor-invert'
+      onClick={() => setTheme(isDark ? 'light' : 'dark')}
     >
-      {/* Sliding Background */}
-      {resolvedTheme && (
-        <motion.div
-          className='absolute left-1 top-1 w-7 h-7 bg-white dark:bg-gray-800 rounded-full shadow-sm'
-          layout
-          transition={{ type: 'spring', stiffness: 500, damping: 30 }}
-          initial={false}
-          animate={{
-            x: resolvedTheme === 'dark' ? 34 : 0,
-          }}
-        />
-      )}
+      <motion.span
+        className='absolute left-1 top-1 flex h-7 w-7 items-center justify-center rounded-full bg-white shadow-sm ring-1 ring-black/5 dark:bg-gray-800 dark:ring-white/5'
+        transition={{ type: 'spring', stiffness: 500, damping: 30 }}
+        initial={false}
+        animate={{ x: isDark ? 28 : 0 }}
+      />
 
-      <div className='relative flex items-center justify-between w-full px-1.5 z-10'>
-        <div
-          className={`flex items-center justify-center w-5 h-5 transition-colors duration-300 ${resolvedTheme === 'dark' ? 'text-gray-500' : 'text-amber-500'}`}
+      <span className='relative z-10 grid h-full grid-cols-2 place-items-center'>
+        <span
+          className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-200 ${
+            isDark ? 'text-gray-500' : 'text-amber-500'
+          }`}
         >
           <Sun className='w-3.5 h-3.5' />
-        </div>
-        <div
-          className={`flex items-center justify-center w-5 h-5 transition-colors duration-300 ${resolvedTheme === 'dark' ? 'text-blue-400' : 'text-gray-400'}`}
+        </span>
+        <span
+          className={`flex h-7 w-7 items-center justify-center rounded-full transition-colors duration-200 ${
+            isDark ? 'text-sky-400' : 'text-gray-400'
+          }`}
         >
           <Moon className='w-3.5 h-3.5' />
-        </div>
-      </div>
-    </div>
+        </span>
+      </span>
+    </button>
   );
 }

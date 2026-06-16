@@ -3,18 +3,21 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { dictionary as t } from '@/lib/dictionaries';
+import { useI18n } from '@/components/I18nProvider';
 import { CornerDownRight } from 'lucide-react';
 
 export function Menu() {
   const pathname = usePathname();
+  const { t } = useI18n();
   const navItems = [
     { name: t.sidebar.home, path: '/' },
     { name: t.sidebar.about, path: '/about' },
     { name: t.sidebar.projects, path: '/projects' },
     { name: t.sidebar.achievements, path: '/achievements' },
     { name: t.sidebar.writings, path: '/writings' },
+    { name: t.sidebar.resume, path: '/resume' },
     { name: t.sidebar.uses, path: '/uses' },
+    { name: t.sidebar.contact, path: '/contact' },
   ];
 
   return (

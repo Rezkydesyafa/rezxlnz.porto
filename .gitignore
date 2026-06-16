@@ -39,3 +39,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# editor
+/.vscode
+
+# scratch/debug HTML dumps at the project root
+/*.html
