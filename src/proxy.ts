@@ -8,7 +8,7 @@ import { NextResponse, type NextRequest } from 'next/server';
  * Public pages skip it entirely, so an unreachable/paused Supabase project
  * never adds latency to normal site navigation.
  */
-export async function middleware(request: NextRequest) {
+export async function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Only the admin area needs auth. Everything else passes through untouched.

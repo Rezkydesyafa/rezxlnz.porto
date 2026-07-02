@@ -157,6 +157,26 @@ export default function ProjectForm({
               name='id_body_markdown'
               defaultValue={translation?.body_markdown ?? ''}
             />
+            <ComboBox
+              label='Category ID'
+              name='id_category'
+              defaultValue={translation?.category ?? ''}
+              options={options?.categories ?? []}
+              placeholder='Aplikasi Web'
+            />
+            <ComboBox
+              label='Role ID'
+              name='id_role'
+              defaultValue={translation?.role ?? ''}
+              options={options?.roles ?? []}
+              placeholder='Pengembang Fullstack'
+            />
+            <TagInput
+              label='Tags ID'
+              name='id_tags'
+              defaultTags={translation?.tags ?? []}
+              suggestions={options?.tags ?? []}
+            />
           </section>
 
           <GalleryEditor initialImages={images} />

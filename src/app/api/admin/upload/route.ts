@@ -10,14 +10,27 @@ const ALLOWED = [
   'image/jpg',
   'image/webp',
   'image/gif',
-  'image/svg+xml',
 ];
+const ALLOWED_FOLDERS = new Set([
+  'profile',
+  'projects',
+  'writings',
+  'achievements',
+  'uses',
+  'misc',
+]);
 
 function sanitize(name: string) {
   return name
     .toLowerCase()
     .replace(/[^a-z0-9.\-_]/g, '-')
     .replace(/-+/g, '-');
+}
+
+function validStoragePath(path: unknown): path is string {
+  if (typeof path !== 'string') return false;
+  const [folder, file] = path.split('/');
+  return ALLOWED_FOLDERS.has(folder) && !!file && !path.includes('..');
 }
 
 export async function POST(request: Request) {
@@ -32,6 +45,9 @@ export async function POST(request: Request) {
 
   if (!file) {
     return NextResponse.json({ error: 'No file provided' }, { status: 400 });
+  }
+  if (!ALLOWED_FOLDERS.has(folder)) {
+    return NextResponse.json({ error: 'Invalid folder' }, { status: 400 });
   }
   if (!ALLOWED.includes(file.type)) {
     return NextResponse.json(
@@ -80,8 +96,15 @@ export async function DELETE(request: Request) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
-  const { path } = await request.json();
-  if (!path) {
+  let body: { path?: unknown };
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid body' }, { status: 400 });
+  }
+
+  const { path } = body;
+  if (!validStoragePath(path)) {
     return NextResponse.json({ error: 'No path provided' }, { status: 400 });
   }
 

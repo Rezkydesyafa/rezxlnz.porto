@@ -11,7 +11,7 @@ export interface CommentFormState {
 }
 
 /**
- * Public comment submission. Inserts as unapproved (RLS enforces this).
+ * Public comment submission. Inserts as unapproved through the server only.
  * Returns a state object so the client form can show inline feedback.
  */
 export async function submitComment(
@@ -48,10 +48,11 @@ export async function submitComment(
       .eq('published', true)
       .maybeSingle();
 
-    if (writingError) return { error: writingError.message };
+    if (writingError) return { error: 'Failed to load article.' };
     if (!writing) return { error: 'Article was not found.' };
 
-    const { error } = await supabase.from('comments').insert({
+    const admin = createAdminClient();
+    const { error } = await admin.from('comments').insert({
       writing_id: writing.id,
       writing_slug: writing.slug,
       author_name: name,
@@ -59,9 +60,9 @@ export async function submitComment(
       body,
       approved: false,
     });
-    if (error) return { error: error.message };
-  } catch (e) {
-    return { error: e instanceof Error ? e.message : 'Failed to submit.' };
+    if (error) return { error: 'Failed to submit comment.' };
+  } catch {
+    return { error: 'Failed to submit comment.' };
   }
 
   return { ok: true };

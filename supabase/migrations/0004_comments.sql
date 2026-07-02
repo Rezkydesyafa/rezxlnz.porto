@@ -25,11 +25,9 @@ drop policy if exists "comments read" on public.comments;
 create policy "comments read" on public.comments
   for select using (approved = true or public.is_admin());
 
--- Anyone (anon) can submit a comment, but it starts unapproved.
--- The CHECK prevents a submitter from self-approving via the anon key.
+-- Public submissions go through the Next.js server action with the service
+-- role key after validation. The anon key must not insert directly.
 drop policy if exists "comments insert" on public.comments;
-create policy "comments insert" on public.comments
-  for insert with check (approved = false);
 
 -- Only admins can moderate (approve / edit).
 drop policy if exists "comments admin update" on public.comments;
