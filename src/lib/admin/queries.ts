@@ -43,6 +43,43 @@ export async function getProjectAdmin(id: string): Promise<Project | null> {
   return (data as Project) ?? null;
 }
 
+/**
+ * Distinct category / role / tag values already used across projects.
+ * Used to populate the combo-box / tag suggestions in the project form.
+ */
+export async function getProjectFieldOptions(): Promise<{
+  categories: string[];
+  roles: string[];
+  tags: string[];
+}> {
+  const supabase = createAdminClient();
+  const { data } = await supabase
+    .from('projects')
+    .select('category, role, tags');
+
+  const categories = new Set<string>();
+  const roles = new Set<string>();
+  const tags = new Set<string>();
+
+  for (const row of (data ?? []) as {
+    category: string | null;
+    role: string | null;
+    tags: string[] | null;
+  }[]) {
+    if (row.category?.trim()) categories.add(row.category.trim());
+    if (row.role?.trim()) roles.add(row.role.trim());
+    for (const t of row.tags ?? []) {
+      if (t?.trim()) tags.add(t.trim());
+    }
+  }
+
+  return {
+    categories: [...categories].sort((a, b) => a.localeCompare(b)),
+    roles: [...roles].sort((a, b) => a.localeCompare(b)),
+    tags: [...tags].sort((a, b) => a.localeCompare(b)),
+  };
+}
+
 export async function getProjectTranslationAdmin(
   projectId: string,
 ): Promise<ProjectTranslation | null> {

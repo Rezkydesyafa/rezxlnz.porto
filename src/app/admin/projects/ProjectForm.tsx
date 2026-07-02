@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, Wand2 } from 'lucide-react';
-import { TextInput, Textarea, TagInput, PublishToggle } from '@/components/admin/fields';
+import { TextInput, Textarea, TagInput, ComboBox, PublishToggle } from '@/components/admin/fields';
 import ImageUpload from '@/components/admin/ImageUpload';
 import MarkdownEditor from '@/components/admin/MarkdownEditor';
 import SubmitButton from '@/components/admin/SubmitButton';
@@ -24,10 +24,12 @@ export default function ProjectForm({
   project,
   translation,
   images,
+  options,
 }: {
   project?: Project;
   translation?: ProjectTranslation | null;
   images?: ProjectImage[];
+  options?: { categories: string[]; roles: string[]; tags: string[] };
 }) {
   const [title, setTitle] = useState(project?.title ?? '');
   const [slug, setSlug] = useState(project?.slug ?? '');
@@ -155,23 +157,6 @@ export default function ProjectForm({
               name='id_body_markdown'
               defaultValue={translation?.body_markdown ?? ''}
             />
-            <TextInput
-              label='Category ID'
-              name='id_category'
-              defaultValue={translation?.category ?? ''}
-              placeholder='Aplikasi Web'
-            />
-            <TextInput
-              label='Role ID'
-              name='id_role'
-              defaultValue={translation?.role ?? ''}
-              placeholder='Pengembang Fullstack'
-            />
-            <TagInput
-              label='Tags ID'
-              name='id_tags'
-              defaultTags={translation?.tags ?? []}
-            />
           </section>
 
           <GalleryEditor initialImages={images} />
@@ -214,22 +199,27 @@ export default function ProjectForm({
             type='date'
             defaultValue={project?.date ?? ''}
           />
-          <TextInput
+          <ComboBox
             label='Category'
             name='category'
             defaultValue={project?.category ?? ''}
+            options={options?.categories ?? []}
             placeholder='Web App'
+            hint='Pick an existing one or type a new category'
           />
-          <TextInput
+          <ComboBox
             label='Role'
             name='role'
             defaultValue={project?.role ?? ''}
+            options={options?.roles ?? []}
             placeholder='Fullstack Developer'
+            hint='Pick an existing one or type a new role'
           />
           <TagInput
             label='Tags'
             name='tags'
             defaultTags={project?.tags ?? []}
+            suggestions={options?.tags ?? []}
           />
           <TextInput
             label='GitHub URL'

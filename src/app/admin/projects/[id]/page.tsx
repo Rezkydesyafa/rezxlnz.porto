@@ -3,6 +3,7 @@ import {
   getProjectAdmin,
   getProjectImagesAdmin,
   getProjectTranslationAdmin,
+  getProjectFieldOptions,
 } from '@/lib/admin/queries';
 import ProjectForm from '../ProjectForm';
 
@@ -17,9 +18,10 @@ export default async function EditProjectPage({
   const project = await getProjectAdmin(id);
   if (!project) notFound();
 
-  const [images, translation] = await Promise.all([
+  const [images, translation, options] = await Promise.all([
     getProjectImagesAdmin(id),
     getProjectTranslationAdmin(id),
+    getProjectFieldOptions(),
   ]);
 
   return (
@@ -27,6 +29,7 @@ export default async function EditProjectPage({
       project={project}
       translation={translation}
       images={images}
+      options={options}
     />
   );
 }
