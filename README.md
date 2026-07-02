@@ -1,36 +1,78 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Rezky Desyafa Portfolio
 
-## Getting Started
+Next.js portfolio with a Supabase-backed CMS, public project/writing pages,
+comments moderation, contact messages, media uploads, and a resume builder.
 
-First, run the development server:
+## Requirements
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+- Node.js 20+
+- Supabase project
+- Vercel or another Next.js host for deployment
+
+## Environment
+
+Copy `.env.example` to `.env` and fill the values:
+
+```env
+NEXT_PUBLIC_SUPABASE_URL=...
+NEXT_PUBLIC_SUPABASE_ANON_KEY=...
+SUPABASE_SERVICE_ROLE_KEY=...
+ADMIN_EMAILS=you@example.com
+NEXT_PUBLIC_SITE_URL=https://your-domain.com
+IP_HASH_SALT=random-string
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`ADMIN_EMAILS` is required. If it is empty, no account is treated as admin.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Supabase Setup
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Run all SQL files in `supabase/migrations` in numeric order:
 
-## Learn More
+```text
+0001_init_cms.sql
+0002_rls_policies.sql
+0003_storage.sql
+0004_features.sql
+0004_comments.sql
+0005_content_translations.sql
+0006_resume_builder.sql
+0007_resume_ats_fields.sql
+0008_resume_profiles.sql
+```
 
-To learn more about Next.js, take a look at the following resources:
+Then create a Supabase Auth user whose email is listed in `ADMIN_EMAILS`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Optional seed:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run seed
+```
 
-## Deploy on Vercel
+## Development
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```bash
+npm install
+npm run dev
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Open `http://localhost:3000`.
+
+## Checks
+
+```bash
+npm run lint
+npm run build
+npm audit --omit=dev
+```
+
+`next/font/google` fetches fonts during build, so the production build needs
+network access unless fonts are self-hosted.
+
+## Notes
+
+- Public pages fall back to local MDX/static content when Supabase is empty or
+  unavailable.
+- Admin writes use the server-side service role key; never expose it to client
+  code.
+- Public comments are submitted through the server action and moderated before
+  display.

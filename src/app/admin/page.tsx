@@ -52,6 +52,11 @@ export default async function AdminDashboard() {
           </div>
           <p className='text-sm text-gray-600 dark:text-gray-400 leading-relaxed'>
             The admin panel needs the{' '}
+            <code className='font-mono text-xs'>NEXT_PUBLIC_SUPABASE_URL</code>,{' '}
+            <code className='font-mono text-xs'>
+              NEXT_PUBLIC_SUPABASE_ANON_KEY
+            </code>
+            ,{' '}
             <code className='font-mono text-xs'>SUPABASE_SERVICE_ROLE_KEY</code>{' '}
             and <code className='font-mono text-xs'>ADMIN_EMAILS</code>{' '}
             environment variables, plus the SQL migrations in{' '}

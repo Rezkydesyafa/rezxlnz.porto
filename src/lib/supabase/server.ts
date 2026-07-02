@@ -25,7 +25,7 @@ export async function createClient() {
             );
           } catch {
             // Called from a Server Component where cookies are read-only.
-            // Safe to ignore when middleware refreshes the session.
+            // Safe to ignore when proxy refreshes the session.
           }
         },
       },

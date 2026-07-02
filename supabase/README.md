@@ -21,10 +21,15 @@ ADMIN_EMAILS=you@example.com         # who can log into /admin
 
 Open the Supabase SQL editor and run, in order:
 
-1. `supabase/migrations/0001_init_cms.sql` — tables + triggers
-2. `supabase/migrations/0002_rls_policies.sql` — row level security
-3. `supabase/migrations/0003_storage.sql` — the `portfolio-media` storage bucket
-4. `supabase/migrations/0004_features.sql` — contact messages, view counters, resume URL
+1. `supabase/migrations/0001_init_cms.sql` - tables + triggers
+2. `supabase/migrations/0002_rls_policies.sql` - row level security
+3. `supabase/migrations/0003_storage.sql` - the `portfolio-media` storage bucket
+4. `supabase/migrations/0004_features.sql` - contact messages, view counters, resume URL
+5. `supabase/migrations/0004_comments.sql` - moderated public comments
+6. `supabase/migrations/0005_content_translations.sql` - Indonesian project/writing translations
+7. `supabase/migrations/0006_resume_builder.sql` - resume builder base fields
+8. `supabase/migrations/0007_resume_ats_fields.sql` - ATS resume fields
+9. `supabase/migrations/0008_resume_profiles.sql` - multiple resume profiles
 
 (Or use the Supabase CLI: `supabase db push`.)
 
@@ -76,15 +81,21 @@ portfolio-media/misc
 
 Migration `0004_features.sql` adds:
 
-- **`messages`** table — contact-form submissions. Private (admin-only RLS). The
+- **`messages`** table - contact-form submissions. Private (admin-only RLS). The
   public form writes via the server action using the service-role key, so the
   anon key can never read other people's messages. View them at `/admin/messages`.
 - **`view_count`** columns on `projects` and `writings`, plus an atomic
   `increment_view_count(table, id)` function. The public pages call `/api/views`
   once per session to bump the counter; counts show in the admin lists and on the
   public detail pages.
-- **`resume_url`** on `site_settings` — set it under **Admin → Settings** to enable
+- **`resume_url`** on `site_settings` - set it under **Admin -> Settings** to enable
   the "Download CV" button on the homepage.
+
+## Comments (migration 0004_comments)
+
+Anonymous users do not get direct insert access to `comments`. Public comment
+submissions go through the Next.js server action, are inserted unapproved with
+the service role key, and only appear after admin moderation.
 
 ### Optional environment variables
 

@@ -25,7 +25,7 @@ export default async function AdminLayout({
   } = await supabase.auth.getUser();
 
   // No session: render children bare. This is the /admin/login page
-  // (middleware redirects every other /admin/* route here).
+  // (proxy redirects every other /admin/* route here).
   if (!user) {
     return <>{children}</>;
   }
