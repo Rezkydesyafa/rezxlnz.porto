@@ -16,9 +16,8 @@ export function getAdminEmails(): string[] {
 export function isEmailAdmin(email: string | null | undefined): boolean {
   if (!email) return false;
   const list = getAdminEmails();
-  // If no allow-list is configured, any authenticated user is treated as admin.
-  // Configure ADMIN_EMAILS in production to lock this down.
-  if (list.length === 0) return true;
+  // Empty allow-list means nobody is admin. Production must opt in explicitly.
+  if (list.length === 0) return false;
   return list.includes(email.toLowerCase());
 }
 

@@ -17,6 +17,9 @@ function createMarked() {
   // Add id attributes to headings so the ToC anchors resolve.
   marked.use({
     renderer: {
+      html({ text }) {
+        return text.trim() ? '' : text;
+      },
       heading({ tokens, depth }) {
         const text = this.parser.parseInline(tokens);
         const raw = tokens
@@ -33,7 +36,7 @@ function createMarked() {
 
 /**
  * Render markdown to an HTML string.
- * Content is authored only by the trusted admin user.
+ * Raw HTML is escaped before output; markdown syntax still renders normally.
  */
 export function renderMarkdown(markdown: string): string {
   if (!markdown) return '';

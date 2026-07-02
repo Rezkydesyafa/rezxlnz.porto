@@ -10,7 +10,13 @@ import { createClient as createSupabaseClient } from '@supabase/supabase-js';
  * Requires SUPABASE_SERVICE_ROLE_KEY in the environment.
  */
 export function createAdminClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url) {
+    throw new Error(
+      'NEXT_PUBLIC_SUPABASE_URL is not set. It is required for admin operations.',
+    );
+  }
   if (!serviceKey) {
     throw new Error(
       'SUPABASE_SERVICE_ROLE_KEY is not set. It is required for admin write operations.',
@@ -18,7 +24,7 @@ export function createAdminClient() {
   }
 
   return createSupabaseClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    url,
     serviceKey,
     {
       auth: {
@@ -30,8 +36,15 @@ export function createAdminClient() {
 }
 
 export function isAdminConfigured() {
+  const adminEmails = (process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((email) => email.trim())
+    .filter(Boolean);
+
   return (
     !!process.env.NEXT_PUBLIC_SUPABASE_URL &&
+    !!process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY &&
+    adminEmails.length > 0 &&
     !!process.env.SUPABASE_SERVICE_ROLE_KEY
   );
 }
