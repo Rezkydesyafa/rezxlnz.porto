@@ -1,0 +1,27 @@
+name: Keep Supabase Awake
+
+on:
+  schedule:
+    - cron: "0 0 */3 * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send lightweight read requests
+        env:
+          SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.NEXT_PUBLIC_SUPABASE_ANON_KEY }}
+        run: |
+          set -euo pipefail
+
+          for path in \
+            "/rest/v1/site_settings?select=id&limit=1" \
+            "/rest/v1/projects?select=id&limit=1" \
+            "/rest/v1/writings?select=id&limit=1"
+          do
+            curl -fsS "$SUPABASE_URL$path" \
+              -H "apikey: $SUPABASE_ANON_KEY" \
+              -H "Authorization: Bearer $SUPABASE_ANON_KEY"
+          done
