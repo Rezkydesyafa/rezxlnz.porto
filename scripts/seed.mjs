@@ -11,7 +11,6 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import matter from 'gray-matter';
 import { createClient } from '@supabase/supabase-js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -45,6 +44,40 @@ const supabase = createClient(url, key, {
   auth: { persistSession: false, autoRefreshToken: false },
 });
 
+function parseValue(value) {
+  const trimmed = value.trim();
+  if (trimmed === 'true') return true;
+  if (trimmed === 'false') return false;
+  if (trimmed.startsWith('[') && trimmed.endsWith(']')) {
+    return trimmed
+      .slice(1, -1)
+      .split(',')
+      .map((item) => parseValue(item))
+      .filter((item) => typeof item === 'string' && item);
+  }
+  return trimmed.replace(/^['"]|['"]$/g, '');
+}
+
+function parseFrontmatter(raw) {
+  if (!raw.startsWith('---')) return { data: {}, content: raw };
+
+  const end = raw.indexOf('\n---', 3);
+  if (end === -1) return { data: {}, content: raw };
+
+  const data = {};
+  const block = raw.slice(3, end).trim();
+  for (const line of block.split(/\r?\n/)) {
+    const match = line.match(/^([\w-]+):\s*(.*)$/);
+    if (match) data[match[1]] = parseValue(match[2]);
+  }
+
+  const contentStart = raw.indexOf('\n', end + 4);
+  return {
+    data,
+    content: contentStart === -1 ? '' : raw.slice(contentStart + 1),
+  };
+}
+
 function readMdxDir(dir) {
   if (!fs.existsSync(dir)) return [];
   return fs
@@ -52,7 +85,7 @@ function readMdxDir(dir) {
     .filter((f) => f.endsWith('.mdx'))
     .map((file) => {
       const raw = fs.readFileSync(path.join(dir, file), 'utf-8');
-      const { data, content } = matter(raw);
+      const { data, content } = parseFrontmatter(raw);
       return { slug: path.basename(file, '.mdx'), metadata: data, content };
     });
 }
