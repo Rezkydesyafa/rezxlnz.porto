@@ -37,7 +37,9 @@ Run all SQL files in `supabase/migrations` in numeric order:
 0005_content_translations.sql
 0006_resume_builder.sql
 0007_resume_ats_fields.sql
-0008_resume_profiles.sql
+   0008_resume_profiles.sql
+   0009_content_initialization.sql
+   0010_storage_public.sql
 ```
 
 Then create a Supabase Auth user whose email is listed in `ADMIN_EMAILS`.
@@ -45,8 +47,22 @@ Then create a Supabase Auth user whose email is listed in `ADMIN_EMAILS`.
 Optional seed:
 
 ```bash
-npm run seed
+npm run seed                         # non-destructive: fills missing values only
+npm run seed projects writings       # run selected tasks
+npm run seed -- --replace projects  # intentional overwrite of local values
+npm run check:setup                  # validate env, tables, columns, and storage
 ```
+
+The seed tasks are `settings` (also available as `site_settings`), `resume`,
+`experiences`, `stack`, `uses`, `projects`, `writings`, `translations`,
+`galleries`, `achievements`, and `media`. The `media` task uploads referenced
+local assets to the `portfolio-media` bucket and updates matching CMS URLs. The
+importer also migrates an optional legacy `certificates` table and the static
+About honors. `--replace` is destructive to
+existing CMS values for the selected task; review the database before using it.
+`check:setup` only performs service-role reads and never runs migrations. Run
+the SQL files through migration `0010` before expecting the new initialization
+marker and public-bucket checks to pass.
 
 ## Development
 
@@ -64,9 +80,6 @@ npm run lint
 npm run build
 npm audit --omit=dev
 ```
-
-`next/font/google` fetches fonts during build, so the production build needs
-network access unless fonts are self-hosted.
 
 ## Notes
 
