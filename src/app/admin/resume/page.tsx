@@ -1,5 +1,9 @@
 import { getSiteSettingsAdmin } from '@/lib/admin/queries';
-import { getSiteSettings, getExperiences } from '@/lib/content/home';
+import {
+  getSiteSettingsFallback,
+  getExperiences,
+  mergeSiteSettings,
+} from '@/lib/content/home';
 import { getProjects } from '@/lib/content/projects';
 import { getAchievements } from '@/lib/content/achievements';
 import ResumeBuilderForm from './ResumeBuilderForm';
@@ -12,14 +16,17 @@ export default async function AdminResumePage() {
   let error: string | null = null;
 
   try {
-    settings = (await getSiteSettingsAdmin()) ?? (await getSiteSettings());
+    const [publicFallback, adminSettings] = await Promise.all([
+      getSiteSettingsFallback(),
+      getSiteSettingsAdmin(),
+    ]);
+    settings = mergeSiteSettings(publicFallback, adminSettings);
   } catch (e) {
     error = e instanceof Error ? e.message : 'Failed to load resume settings';
   }
 
-  const [publicSettings, experiences, projects, achievements] =
+  const [experiences, projects, achievements] =
     await Promise.all([
-      getSiteSettings(),
       getExperiences(),
       getProjects('en'),
       getAchievements(),
@@ -35,7 +42,7 @@ export default async function AdminResumePage() {
 
   return (
     <ResumeBuilderForm
-      settings={{ ...publicSettings, ...(settings ?? {}) }}
+      settings={settings!}
       experiences={experiences}
       projects={projects}
       achievements={achievements}

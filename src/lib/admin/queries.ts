@@ -23,23 +23,29 @@ import type {
  * Only ever call these from server components / server actions.
  */
 
+function throwQueryError(context: string, error: { message: string } | null) {
+  if (error) throw new Error(`${context}: ${error.message}`);
+}
+
 export async function listProjectsAdmin(): Promise<Project[]> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('projects')
     .select('*')
     .order('sort_order', { ascending: true })
     .order('created_at', { ascending: false });
+  throwQueryError('projects', error);
   return (data as Project[]) ?? [];
 }
 
 export async function getProjectAdmin(id: string): Promise<Project | null> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('projects')
     .select('*')
     .eq('id', id)
     .maybeSingle();
+  throwQueryError('project', error);
   return (data as Project) ?? null;
 }
 
@@ -53,10 +59,11 @@ export async function getProjectFieldOptions(): Promise<{
   tags: string[];
 }> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('projects')
     .select('category, role, tags');
 
+  throwQueryError('projects field options', error);
   const categories = new Set<string>();
   const roles = new Set<string>();
   const tags = new Set<string>();
@@ -84,12 +91,13 @@ export async function getProjectTranslationAdmin(
   projectId: string,
 ): Promise<ProjectTranslation | null> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('project_translations')
     .select('*')
     .eq('project_id', projectId)
     .eq('locale', 'id')
     .maybeSingle();
+  throwQueryError('project translations', error);
   return (data as ProjectTranslation) ?? null;
 }
 
@@ -97,30 +105,33 @@ export async function getProjectImagesAdmin(
   projectId: string,
 ): Promise<ProjectImage[]> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('project_images')
     .select('*')
     .eq('project_id', projectId)
     .order('sort_order', { ascending: true });
+  throwQueryError('project images', error);
   return (data as ProjectImage[]) ?? [];
 }
 
 export async function listWritingsAdmin(): Promise<Writing[]> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('writings')
     .select('*')
     .order('date', { ascending: false });
+  throwQueryError('writings', error);
   return (data as Writing[]) ?? [];
 }
 
 export async function getWritingAdmin(id: string): Promise<Writing | null> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('writings')
     .select('*')
     .eq('id', id)
     .maybeSingle();
+  throwQueryError('writing', error);
   return (data as Writing) ?? null;
 }
 
@@ -128,22 +139,24 @@ export async function getWritingTranslationAdmin(
   writingId: string,
 ): Promise<WritingTranslation | null> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('writing_translations')
     .select('*')
     .eq('writing_id', writingId)
     .eq('locale', 'id')
     .maybeSingle();
+  throwQueryError('writing translations', error);
   return (data as WritingTranslation) ?? null;
 }
 
 export async function listAchievementsAdmin(): Promise<Achievement[]> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('achievements')
     .select('*')
     .order('sort_order', { ascending: true })
     .order('issued_at', { ascending: false });
+  throwQueryError('achievements', error);
   return (data as Achievement[]) ?? [];
 }
 
@@ -151,20 +164,22 @@ export async function getAchievementAdmin(
   id: string,
 ): Promise<Achievement | null> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('achievements')
     .select('*')
     .eq('id', id)
     .maybeSingle();
+  throwQueryError('achievement', error);
   return (data as Achievement) ?? null;
 }
 
 export async function listExperiencesAdmin(): Promise<Experience[]> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('experiences')
     .select('*')
     .order('sort_order', { ascending: true });
+  throwQueryError('experiences', error);
   return (data as Experience[]) ?? [];
 }
 
@@ -172,40 +187,44 @@ export async function getExperienceAdmin(
   id: string,
 ): Promise<Experience | null> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('experiences')
     .select('*')
     .eq('id', id)
     .maybeSingle();
+  throwQueryError('experience', error);
   return (data as Experience) ?? null;
 }
 
 export async function listStackAdmin(): Promise<StackItem[]> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('stack_items')
     .select('*')
     .order('sort_order', { ascending: true });
+  throwQueryError('stack_items', error);
   return (data as StackItem[]) ?? [];
 }
 
 export async function getSiteSettingsAdmin(): Promise<SiteSettings | null> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('site_settings')
     .select('*')
     .limit(1)
     .maybeSingle();
+  throwQueryError('site_settings', error);
   return (data as SiteSettings) ?? null;
 }
 
 export async function listUsesAdmin(): Promise<UsesGroup[]> {
   const supabase = createAdminClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from('uses_groups')
     .select('*, uses_items(*)')
     .order('sort_order', { ascending: true });
 
+  throwQueryError('uses', error);
   return (
     (data as Array<UsesGroup & { uses_items: UsesGroup['items'] }>) ?? []
   ).map((g) => ({

@@ -19,6 +19,7 @@ const ALLOWED_FOLDERS = new Set([
   'uses',
   'misc',
 ]);
+const ALLOWED_DELETE_FOLDERS = new Set([...ALLOWED_FOLDERS, 'seed']);
 
 function sanitize(name: string) {
   return name
@@ -29,8 +30,13 @@ function sanitize(name: string) {
 
 function validStoragePath(path: unknown): path is string {
   if (typeof path !== 'string') return false;
-  const [folder, file] = path.split('/');
-  return ALLOWED_FOLDERS.has(folder) && !!file && !path.includes('..');
+  const [folder, ...parts] = path.split('/');
+  return (
+    ALLOWED_DELETE_FOLDERS.has(folder) &&
+    parts.length > 0 &&
+    parts.every(Boolean) &&
+    !path.includes('..')
+  );
 }
 
 export async function POST(request: Request) {

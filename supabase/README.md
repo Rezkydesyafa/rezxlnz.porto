@@ -30,6 +30,8 @@ Open the Supabase SQL editor and run, in order:
 7. `supabase/migrations/0006_resume_builder.sql` - resume builder base fields
 8. `supabase/migrations/0007_resume_ats_fields.sql` - ATS resume fields
 9. `supabase/migrations/0008_resume_profiles.sql` - multiple resume profiles
+10. `supabase/migrations/0009_content_initialization.sql` - initialized settings marker
+11. `supabase/migrations/0010_storage_public.sql` - ensure public media bucket
 
 (Or use the Supabase CLI: `supabase db push`.)
 
@@ -43,15 +45,37 @@ but the app's `ADMIN_EMAILS` check is what gates the panel.
 
 ## 4. Seed existing content (optional but recommended)
 
-Copies the current MDX projects/writings and any legacy `certificates` rows into the new tables:
+Copies current static/MDX content into the new tables and safely fills only
+missing values by default. It also migrates an optional legacy `certificates`
+table and the current static About honors:
 
 ```bash
-npm run seed                 # everything
-npm run seed projects        # just projects
-npm run seed writings achievements
+npm run seed                              # all tasks, non-destructive
+npm run seed projects writings            # just selected tasks
+npm run seed -- --replace projects       # intentional overwrite warning
+npm run check:setup                       # validate runtime setup only
 ```
 
-The seed is idempotent (upserts projects/writings by slug).
+Available tasks are `settings`/`site_settings`, `resume`, `experiences`,
+`stack`, `uses`, `projects`, `writings`, `translations`, `galleries`, and
+`achievements`, plus `media`. Projects support both `date` and `year` frontmatter. Gallery
+rows are imported from `<ProjectImage src="..." caption="..." />` tags, and
+Indonesian project/writing translation rows are imported only when optional
+translation frontmatter keys are present. Stable identities prevent duplicate
+projects, writings, achievements, uses, stack, experiences, and galleries.
+The `media` task uploads referenced `/assets/*` files to the public
+`portfolio-media` bucket, records them in `media_assets`, and updates only CMS
+fields that still match those local paths.
+
+The default seed is idempotent and does not overwrite non-empty CMS fields.
+`--replace` intentionally replaces existing values for the selected task; use
+it only after reviewing the database.
+
+`npm run check:setup` validates the required environment variable names and
+the tables/columns expected by migrations 0001-0010 using service-role queries.
+It reports names and statuses only, exits nonzero on failures, and is not a
+migration runner. Run migrations through `0010` before expecting the check to
+pass after these CMS synchronization changes.
 
 ## 5. Log in
 

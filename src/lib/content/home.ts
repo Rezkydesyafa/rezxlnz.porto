@@ -5,8 +5,6 @@ import { stack as staticStack } from '@/data/home';
 import { getDictionary } from '@/lib/dictionaries';
 import { getServerLocale } from '@/lib/i18n-server';
 import {
-  DEFAULT_RESUME_SKILL_GROUPS,
-  EMPTY_RESUME_EDUCATION,
   getDefaultResumeSections,
   normalizeResumeEducation,
   normalizeResumeProfiles,
@@ -24,13 +22,14 @@ import type { SiteSettings, StackItem, Experience, SkillGroup } from './types';
 async function fallbackSettings(): Promise<SiteSettings> {
   const locale = await getServerLocale();
   const t = getDictionary(locale);
-  const home = t.home;
   return {
     name: 'Mohamad Dwi Rezky Desyafa',
-    subtitle: home.subtitle,
-    location: home.location,
-    summary: home.summary,
-    description: home.description,
+    subtitle: 'Backend & AI Engineer',
+    location: 'Sleman, Daerah Istimewa Yogyakarta',
+    summary:
+      'Information Technology undergraduate building reliable backend applications and AI-supported digital products.',
+    description:
+      'Information Technology undergraduate with experience developing backend applications and AI-supported digital products through academic, organizational, and independent projects.',
     email: 'rezkydesyafa@gmail.com',
     github_url: 'https://github.com/Rezkydesyafa',
     linkedin_url: 'https://www.linkedin.com/in/rezkydesyafa/',
@@ -46,18 +45,39 @@ async function fallbackSettings(): Promise<SiteSettings> {
     uses_subtitle: t.usesPage.subtitle,
     uses_image_url: '/assets/setup.png',
     resume_url: null,
-    resume_phone: null,
-    resume_target_role: null,
-    resume_headline: null,
-    resume_summary: null,
-    resume_education: EMPTY_RESUME_EDUCATION,
-    resume_skill_groups: DEFAULT_RESUME_SKILL_GROUPS,
-    resume_ats_keywords: [],
+    resume_phone: '+62 813-8304-0350',
+    resume_target_role: 'Backend & AI Engineer',
+    resume_headline: 'Backend & AI Engineer',
+    resume_summary:
+      'Information Technology undergraduate with experience developing backend applications and AI-supported digital products through academic, organizational, and independent projects.',
+    resume_education: {
+      campus: "Universitas 'Aisyiyah Yogyakarta",
+      program: 'Bachelor of Information Technology',
+      period: 'Sep 2024 - Present',
+      gpa: null,
+      coursework: null,
+    },
+    resume_skill_groups: [
+      { category: 'Programming Languages', details: 'TypeScript, JavaScript, Python, PHP' },
+      { category: 'Frontend', details: 'React, Next.js, Tailwind CSS, Figma' },
+      { category: 'Backend', details: 'Node.js, NestJS, Express.js, FastAPI, Laravel, REST APIs' },
+      { category: 'Databases & ORM', details: 'PostgreSQL, MySQL, MongoDB, Redis, Prisma ORM' },
+      { category: 'AI & Data', details: 'Machine Learning, RAG, LLM Integration, OCR Integration' },
+      { category: 'DevOps & Monitoring', details: 'Docker, CI/CD, Linux, Nginx, Prometheus, Grafana' },
+    ],
+    resume_ats_keywords: [
+      'Backend Engineering', 'AI Engineering', 'TypeScript', 'Python', 'FastAPI',
+      'Node.js', 'REST APIs', 'PostgreSQL', 'Machine Learning', 'RAG', 'Docker',
+    ],
     resume_linkedin_about: null,
     resume_github_suggestions: null,
     resume_sections: getDefaultResumeSections(),
     resume_profiles: [],
   };
+}
+
+export async function getSiteSettingsFallback(): Promise<SiteSettings> {
+  return fallbackSettings();
 }
 
 export async function getSiteSettings(): Promise<SiteSettings> {
@@ -104,6 +124,35 @@ export async function getSiteSettings(): Promise<SiteSettings> {
     if (result) return result;
   }
   return fallbackSettings();
+}
+
+/** Merge a partial CMS row into the complete public fallback for admin forms. */
+export function mergeSiteSettings(
+  fallback: SiteSettings,
+  partial: SiteSettings | null,
+): SiteSettings {
+  if (!partial) return fallback;
+  // After import, null/empty values are explicit CMS choices.
+  if (partial.content_initialized === true) {
+    return { ...fallback, ...partial };
+  }
+  const merged = { ...fallback } as SiteSettings;
+  for (const [key, value] of Object.entries(partial)) {
+    if (key === 'id') {
+      if (value) merged.id = String(value);
+      continue;
+    }
+    const missing =
+      value === null ||
+      value === undefined ||
+      (typeof value === 'string' && value.trim() === '') ||
+      (Array.isArray(value) && value.length === 0) ||
+      (typeof value === 'object' && !Array.isArray(value) && Object.keys(value).length === 0);
+    if (!missing) {
+      (merged as unknown as Record<string, unknown>)[key] = value;
+    }
+  }
+  return merged;
 }
 
 export async function getStackItems(): Promise<string[]> {

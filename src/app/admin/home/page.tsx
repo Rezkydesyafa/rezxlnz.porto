@@ -4,7 +4,10 @@ import {
   listProjectsAdmin,
   listWritingsAdmin,
 } from '@/lib/admin/queries';
-import { getSiteSettings } from '@/lib/content/home';
+import {
+  getSiteSettingsFallback,
+  mergeSiteSettings,
+} from '@/lib/content/home';
 import HomeForm from './HomeForm';
 import StackManager from './StackManager';
 import FeaturedManager from './FeaturedManager';
@@ -30,12 +33,11 @@ export default async function AdminHomePage() {
   let error: string | null = null;
 
   try {
-    settings = await getSiteSettingsAdmin();
-    // If no row exists yet, prefill the form with the fallback content
-    // (derived from the current hardcoded data). Saving creates the row.
-    if (!settings) {
-      settings = await getSiteSettings();
-    }
+    const [publicFallback, adminSettings] = await Promise.all([
+      getSiteSettingsFallback(),
+      getSiteSettingsAdmin(),
+    ]);
+    settings = mergeSiteSettings(publicFallback, adminSettings);
     stack = await listStackAdmin();
     const [allProjects, allWritings] = await Promise.all([
       listProjectsAdmin(),

@@ -5,6 +5,7 @@
 
 export interface SiteSettings {
   id?: string;
+  content_initialized?: boolean;
   name: string;
   subtitle: string | null;
   location: string | null;

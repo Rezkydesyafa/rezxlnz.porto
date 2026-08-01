@@ -1,5 +1,8 @@
 import { getSiteSettingsAdmin, listUsesAdmin } from '@/lib/admin/queries';
-import { getSiteSettings } from '@/lib/content/home';
+import {
+  getSiteSettingsFallback,
+  mergeSiteSettings,
+} from '@/lib/content/home';
 import UsesMetaForm from './UsesMetaForm';
 import UsesManager from './UsesManager';
 import type { SiteSettings, UsesGroup } from '@/lib/content/types';
@@ -12,7 +15,11 @@ export default async function AdminUsesPage() {
   let error: string | null = null;
 
   try {
-    settings = (await getSiteSettingsAdmin()) ?? (await getSiteSettings());
+    const [publicFallback, adminSettings] = await Promise.all([
+      getSiteSettingsFallback(),
+      getSiteSettingsAdmin(),
+    ]);
+    settings = mergeSiteSettings(publicFallback, adminSettings);
     groups = await listUsesAdmin();
   } catch (e) {
     error = e instanceof Error ? e.message : 'Failed to load uses content';
