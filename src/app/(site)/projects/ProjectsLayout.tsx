@@ -134,7 +134,7 @@ export default function ProjectsLayout({ projects }: { projects: Project[] }) {
                 href='#'
                 className='flex flex-row items-center justify-end gap-3 group text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors duration-300'
               >
-                <span>Fullstack</span>
+                <span>AI Engineering</span>
                 <span className='w-4 flex justify-center'>
                   <Terminal className='w-3 h-3 opacity-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300' />
                 </span>
@@ -143,7 +143,7 @@ export default function ProjectsLayout({ projects }: { projects: Project[] }) {
                 href='#'
                 className='flex flex-row items-center justify-end gap-3 group text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors duration-300'
               >
-                <span>AI Engineering</span>
+                <span>Backend</span>
                 <span className='w-4 flex justify-center'>
                   <Cpu className='w-3 h-3 opacity-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300' />
                 </span>
@@ -152,7 +152,7 @@ export default function ProjectsLayout({ projects }: { projects: Project[] }) {
                 href='#'
                 className='flex flex-row items-center justify-end gap-3 group text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors duration-300'
               >
-                <span>Backend</span>
+                <span>Developer Tools</span>
                 <span className='w-4 flex justify-center'>
                   <Server className='w-3 h-3 opacity-50 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300' />
                 </span>
@@ -169,16 +169,7 @@ export default function ProjectsLayout({ projects }: { projects: Project[] }) {
                 href='#'
                 className='flex flex-row items-center justify-end gap-3 group text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors duration-300'
               >
-                <span>Next.js</span>
-                <span className='w-4 flex justify-center text-[10px] font-mono opacity-50 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300'>
-                  ↗
-                </span>
-              </a>
-              <a
-                href='#'
-                className='flex flex-row items-center justify-end gap-3 group text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors duration-300'
-              >
-                <span>Go</span>
+                <span>TypeScript</span>
                 <span className='w-4 flex justify-center text-[10px] font-mono opacity-50 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300'>
                   ↗
                 </span>
@@ -188,6 +179,15 @@ export default function ProjectsLayout({ projects }: { projects: Project[] }) {
                 className='flex flex-row items-center justify-end gap-3 group text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors duration-300'
               >
                 <span>Python</span>
+                <span className='w-4 flex justify-center text-[10px] font-mono opacity-50 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300'>
+                  ↗
+                </span>
+              </a>
+              <a
+                href='#'
+                className='flex flex-row items-center justify-end gap-3 group text-gray-600 hover:text-black dark:text-gray-400 dark:hover:text-white transition-colors duration-300'
+              >
+                <span>PostgreSQL</span>
                 <span className='w-4 flex justify-center text-[10px] font-mono opacity-50 group-hover:opacity-100 group-hover:translate-x-1 group-hover:-translate-y-1 transition-all duration-300'>
                   ↗
                 </span>

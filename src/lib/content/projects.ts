@@ -33,6 +33,7 @@ function mdxToProjects(): Project[] {
       title?: string;
       description?: string;
       date?: string;
+      year?: string;
       category?: string;
       role?: string;
       tags?: string[];
@@ -47,7 +48,7 @@ function mdxToProjects(): Project[] {
       title: m.title ?? entry.slug,
       description: m.description ?? null,
       body_markdown: entry.content ?? null,
-      date: m.date ?? null,
+      date: m.date ?? m.year ?? null,
       category: m.category ?? null,
       role: m.role ?? null,
       tags: m.tags ?? [],
