@@ -2,16 +2,13 @@
 
 import type { FormEvent } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import {
-  Bot,
-  ExternalLink,
-  MessageCircle,
-  RotateCcw,
-  Send,
-  Sparkles,
-  X,
-} from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useI18n } from '@/components/I18nProvider';
+import {
+  AiAssistantCard,
+  AiMascot,
+  type AiAssistantMessage,
+} from '@/components/ui/ai-assistant-card';
 import {
   getChatbotCopy,
   type ChatbotCopy,
@@ -43,12 +40,7 @@ export type ChatbotContentSnapshot = {
   stack: string[];
 };
 
-type ChatMessage = {
-  id: string;
-  role: 'bot' | 'user';
-  text: string;
-  links?: ChatbotLink[];
-};
+type ChatMessage = AiAssistantMessage;
 
 const emptyContent: ChatbotContentSnapshot = {
   projects: [],
@@ -57,9 +49,6 @@ const emptyContent: ChatbotContentSnapshot = {
   achievements: [],
   stack: [],
 };
-
-const inputCls =
-  'min-w-0 flex-1 rounded-md border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 placeholder:text-gray-400 focus:outline-none focus:ring-1 focus:ring-gray-400 dark:border-gray-800 dark:bg-[#0d0d0d] dark:text-gray-100 dark:focus:ring-gray-600';
 
 function messageId() {
   return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
@@ -360,43 +349,6 @@ function buildResponse(
   };
 }
 
-function ChatBubble({ message }: { message: ChatMessage }) {
-  const isUser = message.role === 'user';
-
-  return (
-    <div className={`flex ${isUser ? 'justify-end' : 'justify-start'}`}>
-      <div
-        className={`max-w-[86%] rounded-lg px-3 py-2 text-sm leading-relaxed shadow-sm ${
-          isUser
-            ? 'bg-gray-900 text-white dark:bg-gray-100 dark:text-black'
-            : 'border border-gray-200 bg-gray-50 text-gray-700 dark:border-gray-800 dark:bg-[#171717] dark:text-gray-200'
-        }`}
-      >
-        <p className='whitespace-pre-line'>{message.text}</p>
-        {message.links && message.links.length > 0 && (
-          <div className='mt-2 flex flex-wrap gap-1.5'>
-            {message.links.map((link) => {
-              const external = link.href.startsWith('http');
-              return (
-                <a
-                  key={`${message.id}-${link.href}`}
-                  href={link.href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noreferrer' : undefined}
-                  className='inline-flex items-center gap-1 rounded-md border border-gray-200 bg-white px-2 py-1 text-[11px] font-medium text-gray-700 hover:bg-gray-50 dark:border-gray-700 dark:bg-[#101010] dark:text-gray-200 dark:hover:bg-gray-800'
-                >
-                  {link.label}
-                  {external && <ExternalLink className='h-3 w-3' />}
-                </a>
-              );
-            })}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
 export default function ChatbotWidget({
   settings,
   content = emptyContent,
@@ -412,34 +364,107 @@ export default function ChatbotWidget({
     initialMessages(copy),
   );
   const bodyRef = useRef<HTMLDivElement>(null);
+  const responseTimers = useRef({
+    timeouts: new Set<number>(),
+    intervals: new Set<number>(),
+  });
 
-  const quickMenus = useMemo(() => copy.menus, [copy]);
+  const intro = locale === 'id'
+    ? {
+        greeting: 'Hai, selamat datang!',
+        title: 'Apa yang ingin kamu ketahui tentang Rezky?',
+        description:
+          'Pilih topik cepat di bawah atau tanyakan langsung tentang profil, project, pengalaman, dan peluang kolaborasi.',
+      }
+    : {
+        greeting: 'Hi, welcome!',
+        title: "How can I help you explore Rezky's portfolio?",
+        description:
+          'Choose a quick topic below or ask directly about his profile, projects, experience, and collaboration opportunities.',
+      };
 
   useEffect(() => {
     if (!open) return;
     bodyRef.current?.scrollTo({
       top: bodyRef.current.scrollHeight,
-      behavior: 'smooth',
+      behavior: 'auto',
     });
   }, [messages, open]);
 
-  const addResponse = (key: ChatbotMenuId, userText?: string) => {
-    const response = buildResponse(key, copy, locale, settings, content);
+  useEffect(() => {
+    const timers = responseTimers.current;
+
+    return () => {
+      timers.timeouts.forEach((timer) =>
+        window.clearTimeout(timer),
+      );
+      timers.intervals.forEach((timer) =>
+        window.clearInterval(timer),
+      );
+    };
+  }, []);
+
+  const cancelPendingResponses = () => {
+    responseTimers.current.timeouts.forEach((timer) => window.clearTimeout(timer));
+    responseTimers.current.intervals.forEach((timer) => window.clearInterval(timer));
+    responseTimers.current.timeouts.clear();
+    responseTimers.current.intervals.clear();
+  };
+
+  const queueResponse = (userText: string, response: ChatbotResponse) => {
+    const botMessageId = messageId();
 
     setMessages((prev) => [
       ...prev,
       {
         id: messageId(),
         role: 'user',
-        text: userText ?? response.title,
+        text: userText,
       },
       {
-        id: messageId(),
+        id: botMessageId,
         role: 'bot',
-        text: response.message,
-        links: response.links,
+        text: '',
+        thinking: true,
       },
     ]);
+
+    const thinkingTimer = window.setTimeout(() => {
+      responseTimers.current.timeouts.delete(thinkingTimer);
+      let cursor = 0;
+
+      const streamTimer = window.setInterval(() => {
+        cursor = Math.min(cursor + 3, response.message.length);
+        const finished = cursor >= response.message.length;
+
+        setMessages((prev) =>
+          prev.map((message) =>
+            message.id === botMessageId
+              ? {
+                  ...message,
+                  text: response.message.slice(0, cursor),
+                  thinking: !finished,
+                  links: finished ? response.links : undefined,
+                }
+              : message,
+          ),
+        );
+
+        if (finished) {
+          window.clearInterval(streamTimer);
+          responseTimers.current.intervals.delete(streamTimer);
+        }
+      }, 24);
+
+      responseTimers.current.intervals.add(streamTimer);
+    }, 560);
+
+    responseTimers.current.timeouts.add(thinkingTimer);
+  };
+
+  const addResponse = (key: ChatbotMenuId, userText?: string) => {
+    const response = buildResponse(key, copy, locale, settings, content);
+    queueResponse(userText ?? response.title, response);
   };
 
   const sendQuestion = (event: FormEvent<HTMLFormElement>) => {
@@ -455,120 +480,56 @@ export default function ChatbotWidget({
       return;
     }
 
-    setMessages((prev) => [
-      ...prev,
-      {
-        id: messageId(),
-        role: 'user',
-        text: question,
-      },
-      {
-        id: messageId(),
-        role: 'bot',
-        text: copy.fallback,
-      },
-    ]);
+    queueResponse(question, {
+      title: 'Fallback',
+      message: copy.fallback,
+    });
   };
 
   const resetConversation = () => {
+    cancelPendingResponses();
     setMessages(initialMessages(copy));
     setInput('');
   };
 
   return (
-    <div className='fixed bottom-5 right-5 z-[90] flex flex-col items-end sm:bottom-6 sm:right-6'>
-      {open && (
-        <section
-          aria-label='Portfolio chatbot'
-          className='mb-4 flex h-[min(560px,calc(100vh-112px))] w-[calc(100vw-40px)] max-w-[380px] flex-col overflow-hidden rounded-lg border border-gray-200 bg-white shadow-2xl shadow-black/10 dark:border-gray-800 dark:bg-[#0d0d0d] dark:shadow-black/40'
-        >
-          <header className='flex items-start justify-between gap-3 border-b border-gray-100 px-4 py-3 dark:border-gray-800'>
-            <div className='flex items-start gap-2.5'>
-              <span className='mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-md bg-gray-900 text-white dark:bg-gray-100 dark:text-black'>
-                <Bot className='h-4 w-4' />
-              </span>
-              <div>
-                <p className='text-sm font-semibold text-gray-900 dark:text-gray-100'>
-                  {copy.assistantName}
-                </p>
-                <p className='text-xs text-gray-500 dark:text-gray-400'>
-                  {copy.subtitle}
-                </p>
-              </div>
-            </div>
-            <div className='flex items-center gap-1'>
-              <button
-                type='button'
-                onClick={resetConversation}
-                className='rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200'
-                aria-label={copy.resetLabel}
-              >
-                <RotateCcw className='h-4 w-4' />
-              </button>
-              <button
-                type='button'
-                onClick={() => setOpen(false)}
-                className='rounded-md p-1.5 text-gray-400 hover:bg-gray-100 hover:text-gray-700 dark:hover:bg-gray-800 dark:hover:text-gray-200'
-                aria-label={copy.closeLabel}
-              >
-                <X className='h-4 w-4' />
-              </button>
-            </div>
-          </header>
-
-          <div
-            ref={bodyRef}
-            className='flex-1 space-y-3 overflow-y-auto px-4 py-4'
-            aria-live='polite'
+    <div className='fixed bottom-4 right-4 z-[90] flex flex-col items-end sm:bottom-5 sm:right-5'>
+      <AnimatePresence>
+        {open && (
+          <motion.section
+            aria-label='Portfolio chatbot'
+            className='mb-4 origin-bottom-right'
+            initial={{ opacity: 0, y: 14, scale: 0.97 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: 10, scale: 0.98 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
           >
-            {messages.map((message) => (
-              <ChatBubble key={message.id} message={message} />
-            ))}
-          </div>
-
-          <div className='border-t border-gray-100 px-3 py-3 dark:border-gray-800'>
-            <div className='mb-3 flex flex-wrap gap-1.5'>
-              {quickMenus.map((menu) => (
-                <button
-                  key={menu.id}
-                  type='button'
-                  onClick={() => addResponse(menu.id)}
-                  className='rounded-full border border-gray-200 px-2.5 py-1.5 text-[11px] font-medium text-gray-600 hover:bg-gray-50 hover:text-gray-900 dark:border-gray-800 dark:text-gray-300 dark:hover:bg-gray-900 dark:hover:text-gray-100'
-                >
-                  {menu.label}
-                </button>
-              ))}
-            </div>
-
-            <form onSubmit={sendQuestion} className='flex items-center gap-2'>
-              <input
-                value={input}
-                onChange={(event) => setInput(event.target.value)}
-                className={inputCls}
-                placeholder={copy.inputPlaceholder}
-              />
-              <button
-                type='submit'
-                className='inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-md bg-gray-900 text-white hover:opacity-90 dark:bg-gray-100 dark:text-black'
-                aria-label={copy.sendLabel}
-              >
-                <Send className='h-4 w-4' />
-              </button>
-            </form>
-          </div>
-        </section>
-      )}
+            <AiAssistantCard
+              copy={copy}
+              messages={messages}
+              input={input}
+              introGreeting={intro.greeting}
+              introTitle={intro.title}
+              introDescription={intro.description}
+              thinkingLabel={locale === 'id' ? 'Sedang berpikir' : 'Thinking'}
+              bodyRef={bodyRef}
+              onInputChange={setInput}
+              onMenuSelect={addResponse}
+              onReset={resetConversation}
+              onClose={() => setOpen(false)}
+              onSubmit={sendQuestion}
+            />
+          </motion.section>
+        )}
+      </AnimatePresence>
 
       <button
         type='button'
         onClick={() => setOpen((value) => !value)}
-        className='group relative flex h-12 w-12 items-center justify-center rounded-full bg-gray-900 text-white shadow-xl shadow-black/15 transition hover:-translate-y-0.5 hover:opacity-95 dark:bg-gray-100 dark:text-black'
+        className='group relative flex size-12 items-center justify-center rounded-full bg-transparent transition hover:-translate-y-0.5'
         aria-label={open ? copy.closeLabel : 'Open chatbot'}
       >
-        <span className='absolute -left-2 -top-2 flex h-5 w-5 items-center justify-center rounded-full border border-white bg-green-500 text-white shadow-sm dark:border-[#0d0d0d]'>
-          <Sparkles className='h-3 w-3' />
-        </span>
-        <MessageCircle className='h-5 w-5 transition group-hover:scale-105' />
+        <AiMascot compact />
       </button>
     </div>
   );
