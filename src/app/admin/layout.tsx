@@ -7,6 +7,7 @@ import AdminHeader from '@/components/admin/AdminHeader';
 import AdminMobileNav from '@/components/admin/AdminMobileNav';
 import { ToastProvider } from '@/components/admin/Toast';
 import ToastFlash from '@/components/admin/ToastFlash';
+import PageTransition from '@/components/ui/PageTransition';
 import { logoutAction } from '@/lib/admin/login-actions';
 
 export const metadata: Metadata = {
@@ -27,7 +28,7 @@ export default async function AdminLayout({
   // No session: render children bare. This is the /admin/login page
   // (proxy redirects every other /admin/* route here).
   if (!user) {
-    return <>{children}</>;
+    return <PageTransition>{children}</PageTransition>;
   }
 
   // Logged in but not on the admin allow-list.
@@ -64,7 +65,9 @@ export default async function AdminLayout({
           <div className='px-4 py-3 md:hidden border-b border-gray-200 dark:border-gray-800'>
             <AdminMobileNav />
           </div>
-          <main className='flex-1 p-4 md:p-8 w-full'>{children}</main>
+          <main className='flex-1 p-4 md:p-8 w-full'>
+            <PageTransition>{children}</PageTransition>
+          </main>
         </div>
         <Suspense fallback={null}>
           <ToastFlash />

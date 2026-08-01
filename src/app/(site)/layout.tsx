@@ -5,6 +5,7 @@ import ChatbotWidget, {
 } from '@/components/chatbot/ChatbotWidget';
 import ClientCursor from '@/components/ui/ClientCursor';
 import CommandPalette from '@/components/ui/CommandPalette';
+import PageTransition from '@/components/ui/PageTransition';
 import WelcomeLoader from '@/components/ui/WelcomeLoader';
 import { I18nProvider } from '@/components/I18nProvider';
 import { getServerLocale } from '@/lib/i18n-server';
@@ -84,7 +85,7 @@ export default async function SiteLayout({
           <Sidebar settings={settings} />
         </div>
         <main className='flex-1 md:ml-[250px] px-6 py-8 mt-16 md:mt-0 md:p-12 lg:p-16 overflow-hidden print:m-0 print:p-0 print:overflow-visible'>
-          {children}
+          <PageTransition>{children}</PageTransition>
         </main>
       </div>
     </I18nProvider>

@@ -1,13 +1,6 @@
 import type { Metadata } from 'next';
-import { Inter, JetBrains_Mono } from 'next/font/google';
 import Script from 'next/script';
 import './globals.css';
-
-const inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
-});
 
 const stripInjectedAttributes = `
 (() => {
@@ -71,7 +64,8 @@ import { Analytics } from '@vercel/analytics/next';
 
 export const metadata: Metadata = {
   title: 'Mohamad Dwi Rezky Desyafa - Portfolio',
-  description: 'Backend & AI Engineer Portfolio',
+  description:
+    'Backend & AI Engineer portfolio focused on reliable backend systems, AI-supported products, and practical digital solutions.',
   icons: {
     icon: '/assets/icon.svg',
   },
@@ -91,7 +85,7 @@ export default function RootLayout({
     <html lang='en' className='scroll-smooth' suppressHydrationWarning>
       <body
         suppressHydrationWarning
-        className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased text-gray-900 bg-white dark:bg-[#0a0a0a] dark:text-gray-100 min-h-screen overflow-x-hidden`}
+        className='font-sans antialiased text-gray-900 bg-white dark:bg-[#0a0a0a] dark:text-gray-100 min-h-screen overflow-x-hidden'
       >
         <Script
           id='strip-injected-extension-attributes'
