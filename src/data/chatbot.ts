@@ -36,7 +36,7 @@ export type ChatbotCopy = {
 
 export const chatbotCopy = {
   id: {
-    assistantName: 'Portfolio Assistant',
+    assistantName: 'eky',
     subtitle: 'Tanya cepat tentang profil Rezky',
     inputPlaceholder: 'Tanya tentang skill, project, kontak...',
     resetLabel: 'Reset chat',
@@ -59,23 +59,23 @@ export const chatbotCopy = {
       about: {
         title: 'Tentang Saya',
         message:
-          'Saya Mohamad Dwi Rezky Desyafa, mahasiswa Informatika yang fokus pada Fullstack Development, Backend Engineering, dan AI Engineering.',
+          'Saya Mohamad Dwi Rezky Desyafa, mahasiswa Teknologi Informasi yang fokus pada Backend Engineering dan AI-supported digital products.',
       },
       skills: {
         title: 'Skill',
         message:
-          'Skill utama saya mencakup JavaScript, TypeScript, React, Next.js, Node.js, Python, Go, SQL, Supabase, API development, backend service, dan dasar AI/data workflow.',
+          'Skill utama saya mencakup TypeScript, JavaScript, Python, PHP, React, Next.js, Node.js, NestJS, Express.js, FastAPI, Laravel, PostgreSQL, MySQL, MongoDB, Redis, Prisma, Docker, Machine Learning, RAG, OCR, dan monitoring.',
       },
       projects: {
         title: 'Project',
         message:
-          'Beberapa project saya mencakup sistem IoT, web portfolio CMS, aplikasi berbasis API, project backend, dan eksperimen AI/data. Kamu bisa melihat detailnya di halaman Projects.',
+          'Project utama saya mencakup Sakoo AI Finance Assistant, LogNest Observability Platform, UniTrade Student Marketplace, Club Affection E-Commerce, SIMRS, dan RAG Document Assistant.',
         links: [{ label: 'Lihat Projects', href: '/projects' }],
       },
       experience: {
         title: 'Pengalaman',
         message:
-          'Saya memiliki pengalaman dalam pengembangan web, backend, project kampus, AI engineering cohort, serta aktivitas yang melatih problem solving, dokumentasi, dan kolaborasi.',
+          'Saya menyelesaikan program AI Engineer 924 jam bersama IBM SkillsBuild dan Dicoding Indonesia, mengembangkan BaliNavi, serta aktif di ITECH sebagai staf PSDM dan ketua panitia FastCamp.',
         links: [{ label: 'Lihat About', href: '/about' }],
       },
       certifications: {
@@ -93,7 +93,7 @@ export const chatbotCopy = {
       hire: {
         title: 'Hire Me',
         message:
-          'Saya terbuka untuk internship, freelance project, kolaborasi, dan peluang kerja di bidang Backend, Fullstack, AI, atau Web Development. Untuk recruiter atau client, cara tercepat adalah menghubungi saya melalui email atau LinkedIn.',
+          'Saya terbuka untuk internship, freelance project, kolaborasi, dan peluang kerja di bidang Backend Engineering, AI Engineering, dan pengembangan produk digital.',
         links: [
           { label: 'Contact Page', href: '/contact' },
           { label: 'Lihat Resume', href: '/resume' },
@@ -181,7 +181,7 @@ export const chatbotCopy = {
     ],
   },
   en: {
-    assistantName: 'Portfolio Assistant',
+    assistantName: 'eky',
     subtitle: "Ask quickly about Rezky's profile",
     inputPlaceholder: 'Ask about skills, projects, contact...',
     resetLabel: 'Reset chat',
@@ -204,23 +204,23 @@ export const chatbotCopy = {
       about: {
         title: 'About Me',
         message:
-          'Mohamad Dwi Rezky Desyafa is an Informatics student focused on Fullstack Development, Backend Engineering, and AI Engineering.',
+          'Mohamad Dwi Rezky Desyafa is an Information Technology undergraduate focused on backend engineering and AI-supported digital products.',
       },
       skills: {
         title: 'Skills',
         message:
-          'Core skills include JavaScript, TypeScript, React, Next.js, Node.js, Python, Go, SQL, Supabase, API development, backend services, and basic AI/data workflows.',
+          'Core skills include TypeScript, JavaScript, Python, PHP, React, Next.js, Node.js, NestJS, Express.js, FastAPI, Laravel, PostgreSQL, MySQL, MongoDB, Redis, Prisma, Docker, machine learning, RAG, OCR, and monitoring.',
       },
       projects: {
         title: 'Projects',
         message:
-          'Selected projects include IoT systems, a portfolio CMS, API-based applications, backend projects, and AI/data experiments. You can review the details on the Projects page.',
+          'Selected projects include Sakoo AI Finance Assistant, LogNest Observability Platform, UniTrade Student Marketplace, Club Affection E-Commerce, SIMRS, and RAG Document Assistant.',
         links: [{ label: 'View Projects', href: '/projects' }],
       },
       experience: {
         title: 'Experience',
         message:
-          'Rezky has experience in web development, backend work, campus projects, AI engineering cohorts, documentation, problem solving, and collaboration.',
+          'Rezky completed a 924-hour AI Engineer program with IBM SkillsBuild and Dicoding Indonesia, contributed to the BaliNavi capstone, and led student organization events through ITECH.',
         links: [{ label: 'View About', href: '/about' }],
       },
       certifications: {
@@ -238,7 +238,7 @@ export const chatbotCopy = {
       hire: {
         title: 'Hire Me',
         message:
-          'Rezky is open to internships, freelance projects, collaboration, and opportunities in Backend, Fullstack, AI, or Web Development. For recruiters or clients, email and LinkedIn are the fastest channels.',
+          'Rezky is open to internships, freelance projects, collaboration, and opportunities in backend engineering, AI engineering, and digital product development.',
         links: [
           { label: 'Contact Page', href: '/contact' },
           { label: 'View Resume', href: '/resume' },

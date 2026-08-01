@@ -1,70 +1,90 @@
 export const stack = [
-  'Go',
-  'Java',
-  'Python',
   'TypeScript',
+  'JavaScript',
+  'Python',
+  'PHP',
+  'React',
+  'Next.js',
+  'Tailwind CSS',
+  'Figma',
+  'Node.js',
+  'NestJS',
+  'Express.js',
+  'FastAPI',
+  'Laravel',
+  'REST APIs',
+  'PostgreSQL',
+  'MySQL',
+  'MongoDB',
+  'Redis',
+  'Prisma ORM',
+  'Machine Learning',
+  'RAG',
+  'LLM Integration',
+  'OCR Integration',
   'Docker',
-  'Kubernetes',
-  'Azure',
+  'CI/CD',
+  'Linux',
+  'Nginx',
   'Prometheus',
   'Grafana',
-  'RabbitMQ',
-  'Redis',
-  'Postgres',
-  'React',
-  'Svelte',
-  'Spring',
-  'Kafka',
 ];
 
 export const experience = [
   {
-    company: 'Pijak in collaboration with IBM SkillsBuild',
-    status: 'Present',
-    date: 'Feb 2026',
+    company: 'IBM SkillsBuild & Dicoding Indonesia',
+    status: 'Completed',
+    date: 'Feb 2026 - Jul 2026',
     role: 'AI Engineer Cohort',
     description:
-      'As an AI Engineer Cohort participant, I focus on building practical and industry-oriented AI solutions through structured learning and hands-on projects. I work with real-world datasets and apply machine learning concepts to solve meaningful problems.',
+      'Completed a 924-hour AI Engineer program with an average score of 92/100 across 10 learning activities and 97/100 for the capstone project.',
     responsibilities: [
-      'Develop AI models using Python and machine learning frameworks',
-      'Analyze data, perform preprocessing, and evaluate model performance',
-      'Build an end-to-end Capstone Project, from problem definition to deployment-ready output',
-      'Collaborate in a remote learning environment and present project outcomes clearly',
+      'Collaborated on BaliNavi, an AI-powered travel-planning MVP with content-based recommendations and explainable budget allocation',
+      'Engineered a data pipeline for 1,452 raw destination records, producing 1,443 validated records across 27 features',
+      'Reduced identical TF-IDF similarity pairs by 97.4% through data preparation and model-oriented analysis',
     ],
   },
   {
-    company: 'Baparekraf Digital Talent',
+    company: 'Information Technology Student Association (ITECH)',
     status: '',
-    date: 'May 2023',
-    role: 'Program Participant',
-    description: 'Baparekraf Digital Talent 2023',
+    date: 'May 2025 - May 2026',
+    role: 'Human Resources Development Staff (PSDM)',
+    description: 'Student organization leadership and event development.',
     responsibilities: [
-      'Developed a responsive website project using HTML and CSS',
-      'Implemented structured layouts and styling based on modern web standards',
-      'Applied basic UI/UX principles to improve user experience and visual consistency',
-      'Completed project-based assignments within a defined timeline',
-      'Collaborated in a remote learning environment and presented project outcomes',
-    ],
-  },
-  {
-    company: 'CV Ersa Digital Printing',
-    status: '',
-    date: 'Jan 2023 - June 2023',
-    role: 'Graphic Designer',
-    description: 'Graphic Designer',
-    responsibilities: [
-      'Designed promotional banners based on client requirements and brand guidelines',
-      'Operated and maintained large-format outdoor printing machines to ensure print quality',
-      'Supported sticker cutting and ID card production with strong attention to detail',
-      'Delivered customer-focused solutions and ensured timely project completion',
-      'Collaborated with team members to meet production targets and deadlines',
+      'Coordinated Konsolidasi - Informind across event preparation, team communication, and on-site execution',
+      'Led FastCamp: Hack A Day Camp as Organizing Committee Chair for a cybersecurity mini bootcamp',
+      'Oversaw educational activities focused on ethical hacking and security testing',
     ],
   },
 ];
 
 export const projects = [
   {
-    title: 'SRIM - Rekam Medis',
+    title: 'Sakoo - AI Finance Assistant',
+    description:
+      'Personal finance assistant for WhatsApp, Telegram, and web with OCR, speech-to-text, reports, and asynchronous workflows.',
+    link: '/projects/sakoo-finance-bot',
+  },
+  {
+    title: 'LogNest Observability Platform',
+    description:
+      'Centralized logging and incident platform for Docker, API, worker, and frontend errors.',
+    link: '/projects/lognest',
+  },
+  {
+    title: 'UniTrade Marketplace',
+    description:
+      'C2C marketplace for students with seller verification, chat, reviews, wishlist, and Midtrans payments.',
+    link: '/projects/unitrade-marketplace',
+  },
+  {
+    title: 'RAG Document Assistant',
+    description:
+      'PDF question-answering assistant using FastAPI, FAISS retrieval, and a React interface.',
+    link: '/projects/rag-document-assistant',
+  },
+  {
+    title: 'SIMRS - Hospital Management System',
     description:
       'Web-based application designed to digitize and streamline administrative processes and clinical data management in healthcare facilities.',
     link: '/projects/sirm-rekam-medis',
@@ -76,7 +96,7 @@ export const projects = [
     link: '/projects/airlink-iot',
   },
   {
-    title: 'Club Affection E-Commerce',
+    title: 'Club Affection - E-Commerce Platform',
     description:
       'A modern e-commerce platform featuring a shopping cart, checkout system, and Midtrans payment gateway integration.',
     link: '/projects/club-affection',

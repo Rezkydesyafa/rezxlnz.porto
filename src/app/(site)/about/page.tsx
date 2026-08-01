@@ -5,7 +5,8 @@ import AboutClient, { type Honor } from './AboutClient';
 
 export const metadata = {
   title: 'About - Mohamad Dwi Rezky Desyafa',
-  description: 'Backend & AI Engineer.',
+  description:
+    'Information Technology undergraduate focused on backend engineering, AI-supported products, and reliable digital systems.',
 };
 
 export const dynamic = 'force-dynamic';
