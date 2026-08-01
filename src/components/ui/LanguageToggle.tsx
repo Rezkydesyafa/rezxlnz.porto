@@ -3,6 +3,7 @@
 import { motion } from 'framer-motion';
 import { useI18n } from '@/components/I18nProvider';
 import type { Locale } from '@/lib/dictionaries';
+import { I18N_ENABLED } from '@/lib/i18n-config';
 
 /**
  * EN | ID pill toggle. Mirrors the visual language of ThemeToggle
@@ -10,6 +11,8 @@ import type { Locale } from '@/lib/dictionaries';
  */
 export default function LanguageToggle() {
   const { locale, setLocale, t } = useI18n();
+
+  if (!I18N_ENABLED) return null;
 
   const options: Locale[] = ['en', 'id'];
 

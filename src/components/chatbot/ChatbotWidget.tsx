@@ -27,6 +27,7 @@ import type {
   Writing,
 } from '@/lib/content/types';
 import type { Locale } from '@/lib/dictionaries';
+import { RESUME_ENABLED } from '@/lib/resume-config';
 
 export type ChatbotContentSnapshot = {
   projects: Array<
@@ -170,7 +171,7 @@ function dynamicLinks(
 
   if (key === 'skills') {
     links.push({ label: labels.projects, href: '/projects' });
-    links.push({ label: labels.resume, href: '/resume' });
+    if (RESUME_ENABLED) links.push({ label: labels.resume, href: '/resume' });
   }
 
   if (key === 'certifications') {
@@ -183,7 +184,7 @@ function dynamicLinks(
 
   if (key === 'experience') {
     links.push({ label: labels.about, href: '/about' });
-    links.push({ label: labels.resume, href: '/resume' });
+    if (RESUME_ENABLED) links.push({ label: labels.resume, href: '/resume' });
   }
 
   if (key === 'contact' || key === 'hire') {
@@ -202,7 +203,7 @@ function dynamicLinks(
     links.push({ label: labels.contact, href: '/contact' });
   }
 
-  if (key === 'hire') {
+  if (key === 'hire' && RESUME_ENABLED) {
     links.push({ label: labels.resume, href: '/resume' });
   }
 
@@ -351,7 +352,9 @@ function buildResponse(
     ...response,
     message,
     links: uniqueLinks([
-      ...(response.links ?? []),
+      ...(response.links ?? []).filter(
+        (link) => RESUME_ENABLED || !link.href.startsWith('/resume'),
+      ),
       ...dynamicLinks(key, settings, content, locale),
     ]),
   };

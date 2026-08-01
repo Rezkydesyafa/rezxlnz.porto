@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import type { SearchItem } from '@/app/api/search/route';
 import { useI18n } from '@/components/I18nProvider';
+import { RESUME_ENABLED } from '@/lib/resume-config';
 
 interface NavItem {
   type: 'nav';
@@ -61,12 +62,14 @@ export default function CommandPalette() {
       href: '/writings',
       icon: PenLine,
     },
-    {
-      type: 'nav',
-      title: t.sidebar.resume,
-      href: '/resume',
-      icon: FileText,
-    },
+    ...(RESUME_ENABLED
+      ? [{
+          type: 'nav' as const,
+          title: t.sidebar.resume,
+          href: '/resume',
+          icon: FileText,
+        }]
+      : []),
     { type: 'nav', title: t.sidebar.uses, href: '/uses', icon: Wrench },
     { type: 'nav', title: t.sidebar.contact, href: '/contact', icon: Mail },
   ];

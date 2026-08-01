@@ -13,6 +13,7 @@ import {
   type Dictionary,
   type Locale,
 } from '@/lib/dictionaries';
+import { DEFAULT_LOCALE, I18N_ENABLED } from '@/lib/i18n-config';
 
 export const LOCALE_COOKIE = 'locale';
 const LOCALE_STORAGE = 'locale';
@@ -52,7 +53,9 @@ export function I18nProvider({
   children: React.ReactNode;
 }) {
   const router = useRouter();
-  const [locale, setLocaleState] = useState<Locale>(initialLocale);
+  const [locale, setLocaleState] = useState<Locale>(
+    I18N_ENABLED ? initialLocale : DEFAULT_LOCALE,
+  );
 
   // Keep <html lang> in sync for accessibility / SEO.
   useEffect(() => {
@@ -61,8 +64,9 @@ export function I18nProvider({
 
   const setLocale = useCallback(
     (next: Locale) => {
-      setLocaleState(next);
-      persist(next);
+      const resolved = I18N_ENABLED ? next : DEFAULT_LOCALE;
+      setLocaleState(resolved);
+      persist(resolved);
       // Server components (home/about/uses/contact/detail pages) read the
       // locale from the cookie at request time. Refresh re-renders them with
       // the new language without a full page reload.
@@ -72,6 +76,10 @@ export function I18nProvider({
   );
 
   const toggleLocale = useCallback(() => {
+    if (!I18N_ENABLED) {
+      setLocaleState(DEFAULT_LOCALE);
+      return;
+    }
     setLocaleState((prev) => {
       const next: Locale = prev === 'en' ? 'id' : 'en';
       persist(next);

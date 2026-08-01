@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 import { motion } from 'framer-motion';
 import { useI18n } from '@/components/I18nProvider';
 import { CornerDownRight } from 'lucide-react';
+import { RESUME_ENABLED } from '@/lib/resume-config';
 
 export function Menu() {
   const pathname = usePathname();
@@ -15,7 +16,7 @@ export function Menu() {
     { name: t.sidebar.projects, path: '/projects' },
     { name: t.sidebar.achievements, path: '/achievements' },
     { name: t.sidebar.writings, path: '/writings' },
-    { name: t.sidebar.resume, path: '/resume' },
+    ...(RESUME_ENABLED ? [{ name: t.sidebar.resume, path: '/resume' }] : []),
     { name: t.sidebar.uses, path: '/uses' },
     { name: t.sidebar.contact, path: '/contact' },
   ];
