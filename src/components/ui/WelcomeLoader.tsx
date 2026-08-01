@@ -3,19 +3,38 @@
 import { useEffect, useState } from 'react';
 import BrandedLoader from '@/components/ui/BrandedLoader';
 
+const englishWelcomeWords = [
+  'welcome',
+  'hola!',
+  'Haii 🖐️',
+  'AI engineering',
+  'digital solutions',
+];
+
+const indonesianWelcomeWords = [
+  'selamat datang',
+  'hola!',
+  'Haii 🖐️',
+  'AI engineering',
+  'solusi digital',
+];
+
 export default function WelcomeLoader({ label }: { label: string }) {
   const [mounted, setMounted] = useState(true);
   const [visible, setVisible] = useState(true);
+  const words = label === 'Selamat datang'
+    ? indonesianWelcomeWords
+    : englishWelcomeWords;
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
 
-    const hideTimer = window.setTimeout(() => setVisible(false), 950);
+    const hideTimer = window.setTimeout(() => setVisible(false), 3000);
     const removeTimer = window.setTimeout(() => {
       setMounted(false);
       document.body.style.overflow = previousOverflow;
-    }, 1250);
+    }, 3350);
 
     return () => {
       window.clearTimeout(hideTimer);
@@ -33,7 +52,7 @@ export default function WelcomeLoader({ label }: { label: string }) {
       }`}
       aria-hidden={!visible}
     >
-      <BrandedLoader label={label} fullScreen />
+      <BrandedLoader label={label} words={words} fullScreen />
     </div>
   );
 }
