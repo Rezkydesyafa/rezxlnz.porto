@@ -2,10 +2,13 @@
 
 import { motion, type Variants } from 'framer-motion';
 import Link from 'next/link';
-import { ArrowRight, Github, Linkedin, Mail, FileDown } from 'lucide-react';
+import { ArrowRight, FileDown } from 'lucide-react';
 import { useI18n } from '@/components/I18nProvider';
+import GitHubActivity from '@/components/ui/GitHubActivity';
+import HomeSocialActions from '@/components/ui/HomeSocialActions';
 import type { SiteSettings, Experience, Project, Writing } from '@/lib/content/types';
 import type { Locale } from '@/lib/dictionaries';
+import type { GitHubStats } from '@/lib/github';
 
 const containerVariants: Variants = {
   hidden: { opacity: 0 },
@@ -45,12 +48,14 @@ export default function HomeClient({
   stack,
   projects,
   writings,
+  githubStats,
 }: {
   settings: SiteSettings;
   experiences: Experience[];
   stack: string[];
   projects: Project[];
   writings: Writing[];
+  githubStats: GitHubStats | null;
 }) {
   const { t, locale } = useI18n();
   return (
@@ -75,44 +80,12 @@ export default function HomeClient({
             </p>
           </div>
 
-          <div className='flex flex-col gap-2.5 text-gray-500 dark:text-gray-400 md:absolute md:-right-24 lg:-right-36 xl:-right-48 md:top-2'>
-            {settings.github_url && (
-              <a
-                href={settings.github_url}
-                target='_blank'
-                rel='noreferrer'
-                className='flex items-center gap-2 hover:text-gray-900 dark:hover:text-gray-100 transition-colors group'
-              >
-                <Github className='w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-opacity' />
-                <span className='font-mono text-[11px] uppercase tracking-wider opacity-70 group-hover:opacity-100 transition-opacity'>
-                  Github
-                </span>
-              </a>
-            )}
-            {settings.linkedin_url && (
-              <a
-                href={settings.linkedin_url}
-                target='_blank'
-                rel='noreferrer'
-                className='flex items-center gap-2 hover:text-gray-900 dark:hover:text-gray-100 transition-colors group'
-              >
-                <Linkedin className='w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-opacity' />
-                <span className='font-mono text-[11px] uppercase tracking-wider opacity-70 group-hover:opacity-100 transition-opacity'>
-                  LinkedIn
-                </span>
-              </a>
-            )}
-            {settings.email && (
-              <a
-                href={`mailto:${settings.email}`}
-                className='flex items-center gap-2 hover:text-gray-900 dark:hover:text-gray-100 transition-colors group'
-              >
-                <Mail className='w-3.5 h-3.5 opacity-70 group-hover:opacity-100 transition-opacity' />
-                <span className='font-mono text-[11px] uppercase tracking-wider opacity-70 group-hover:opacity-100 transition-opacity'>
-                  Email
-                </span>
-              </a>
-            )}
+          <div className='mt-5 md:absolute md:-right-24 md:top-2 md:mt-0 lg:-right-36 xl:-right-48'>
+            <HomeSocialActions
+              githubUrl={settings.github_url}
+              linkedinUrl={settings.linkedin_url}
+              email={settings.email}
+            />
           </div>
         </div>
 
@@ -125,22 +98,50 @@ export default function HomeClient({
 
         <div className='flex flex-wrap gap-3 mt-3'>
           {settings.linkedin_url && (
-            <a
-              href={settings.linkedin_url}
-              target='_blank'
-              rel='noreferrer'
-              className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/40 dark:bg-black/40 border border-gray-200 dark:border-gray-800 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors'
-            >
-              LinkedIn <ArrowRight className='w-3 h-3 -rotate-45' />
-            </a>
+            <span className='group/social relative inline-flex'>
+              <motion.a
+                href={settings.linkedin_url}
+                target='_blank'
+                rel='noreferrer'
+                className='group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/40 dark:bg-black/40 border border-gray-200 dark:border-gray-800 text-xs font-medium hover:bg-gray-50 hover:border-gray-300 hover:shadow-sm focus-visible:border-gray-300 focus-visible:ring-2 focus-visible:ring-gray-300/60 dark:hover:bg-gray-900 dark:hover:border-gray-700 dark:focus-visible:border-gray-700 dark:focus-visible:ring-gray-700/60 transition-colors outline-none'
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              >
+                LinkedIn{' '}
+                <ArrowRight className='w-3 h-3 -rotate-45 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5' />
+              </motion.a>
+              <span
+                role='tooltip'
+                className='pointer-events-none absolute left-1/2 top-full z-20 mt-2.5 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-lg bg-black px-3 py-2 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover/social:translate-y-0 group-hover/social:opacity-100 group-focus-within/social:translate-y-0 group-focus-within/social:opacity-100 dark:bg-white dark:text-black'
+              >
+                <span className='absolute bottom-full left-1/2 size-0 -translate-x-1/2 border-x-4 border-b-4 border-x-transparent border-b-black dark:border-b-white' />
+                {locale === 'id' ? 'Terhubung di LinkedIn' : 'Connect on LinkedIn'}
+              </span>
+            </span>
           )}
           {settings.email && (
-            <a
-              href={`mailto:${settings.email}`}
-              className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/40 dark:bg-black/40 border border-gray-200 dark:border-gray-800 text-xs font-medium hover:bg-gray-50 dark:hover:bg-gray-900 transition-colors'
-            >
-              Email <span className='text-gray-400'>@</span>
-            </a>
+            <span className='group/social relative inline-flex'>
+              <motion.a
+                href={`mailto:${settings.email}`}
+                className='group inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-white/40 dark:bg-black/40 border border-gray-200 dark:border-gray-800 text-xs font-medium hover:bg-gray-50 hover:border-gray-300 hover:shadow-sm focus-visible:border-gray-300 focus-visible:ring-2 focus-visible:ring-gray-300/60 dark:hover:bg-gray-900 dark:hover:border-gray-700 dark:focus-visible:border-gray-700 dark:focus-visible:ring-gray-700/60 transition-colors outline-none'
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.98 }}
+                transition={{ type: 'spring', stiffness: 420, damping: 24 }}
+              >
+                Email{' '}
+                <span className='text-gray-400 transition-transform group-hover:rotate-12 group-hover:scale-110'>
+                  @
+                </span>
+              </motion.a>
+              <span
+                role='tooltip'
+                className='pointer-events-none absolute left-1/2 top-full z-20 mt-2.5 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-lg bg-black px-3 py-2 text-[11px] font-semibold text-white opacity-0 shadow-lg transition-all duration-200 group-hover/social:translate-y-0 group-hover/social:opacity-100 group-focus-within/social:translate-y-0 group-focus-within/social:opacity-100 dark:bg-white dark:text-black'
+              >
+                <span className='absolute bottom-full left-1/2 size-0 -translate-x-1/2 border-x-4 border-b-4 border-x-transparent border-b-black dark:border-b-white' />
+                {locale === 'id' ? 'Kirim email' : 'Send an email'}
+              </span>
+            </span>
           )}
           {settings.resume_url && (
             <a
@@ -246,6 +247,8 @@ export default function HomeClient({
           ))}
         </div>
       </motion.section>
+
+      <GitHubActivity stats={githubStats} />
 
       {/* Projects Section */}
       <motion.section

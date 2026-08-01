@@ -36,7 +36,7 @@ function createMarked() {
 
 /**
  * Render markdown to an HTML string.
- * Raw HTML is escaped before output; markdown syntax still renders normally.
+ * Raw HTML is stripped before output; markdown syntax still renders normally.
  */
 export function renderMarkdown(markdown: string): string {
   if (!markdown) return '';
