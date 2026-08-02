@@ -3,6 +3,7 @@
 import { TextInput } from '@/components/admin/fields';
 import SubmitButton from '@/components/admin/SubmitButton';
 import ActionForm from '@/components/admin/ActionForm';
+import PdfUpload from '@/components/admin/PdfUpload';
 import { saveSiteSettings } from '@/lib/admin/actions';
 import type { SiteSettings } from '@/lib/content/types';
 
@@ -42,12 +43,10 @@ export default function SettingsForm({ settings }: { settings: SiteSettings }) {
             defaultValue={settings.availability_text ?? ''}
             hint='Shown on the sidebar status badge.'
           />
-          <TextInput
-            label='Resume / CV URL'
+          <PdfUpload
+            label='Resume / CV PDF'
             name='resume_url'
-            type='url'
-            defaultValue={settings.resume_url ?? ''}
-            hint='Public link to your CV (PDF). Powers the “Download CV” button.'
+            defaultUrl={settings.resume_url ?? ''}
           />
         </div>
 

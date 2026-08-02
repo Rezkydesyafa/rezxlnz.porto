@@ -2,7 +2,14 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { Copy, Check, Trash2, UploadCloud, Loader2 } from 'lucide-react';
+import {
+  Check,
+  Copy,
+  FileText,
+  Loader2,
+  Trash2,
+  UploadCloud,
+} from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import type { MediaAsset } from '@/lib/content/types';
 
@@ -139,14 +146,28 @@ export default function MediaManager({ assets }: { assets: MediaAsset[] }) {
               className='group flex flex-col overflow-hidden rounded-lg border border-gray-200 dark:border-gray-800'
             >
               <div className='relative aspect-video bg-gray-100 dark:bg-gray-900'>
-                <Image
-                  src={asset.url}
-                  alt={asset.file_name}
-                  fill
-                  className='object-cover'
-                  sizes='200px'
-                  unoptimized
-                />
+                {asset.mime_type === 'application/pdf' ? (
+                  <a
+                    href={asset.url}
+                    target='_blank'
+                    rel='noreferrer'
+                    className='flex h-full flex-col items-center justify-center gap-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/20'
+                  >
+                    <FileText className='h-9 w-9' />
+                    <span className='text-[10px] font-mono uppercase tracking-widest'>
+                      Open PDF
+                    </span>
+                  </a>
+                ) : (
+                  <Image
+                    src={asset.url}
+                    alt={asset.file_name}
+                    fill
+                    className='object-cover'
+                    sizes='200px'
+                    unoptimized
+                  />
+                )}
               </div>
               <div className='flex flex-col gap-1 p-2'>
                 <span className='truncate text-[11px] text-gray-600 dark:text-gray-300'>
