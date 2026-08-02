@@ -105,7 +105,9 @@ export default function CustomCursor() {
           backgroundColor: isHovering
             ? 'rgba(255, 255, 255, 1)'
             : 'rgba(0, 0, 0, 0)',
-          borderColor: isHovering ? 'transparent' : 'inherit',
+          borderColor: isHovering
+            ? 'rgba(0, 0, 0, 0)'
+            : 'rgba(156, 163, 175, 1)',
         }}
         transition={{ type: 'spring', stiffness: 400, damping: 30 }}
       />

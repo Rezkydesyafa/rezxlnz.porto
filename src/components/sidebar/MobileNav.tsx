@@ -68,6 +68,7 @@ export function MobileNav({ settings }: { settings: SiteSettings }) {
               src={profileImage}
               alt='Profile'
               fill
+              sizes='32px'
               className='object-cover grayscale hover:grayscale-0 transition-all duration-300'
               unoptimized={!isOptimizableImage(profileImage)}
             />

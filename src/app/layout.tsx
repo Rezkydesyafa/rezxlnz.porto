@@ -86,6 +86,7 @@ export default function RootLayout({
       <body
         suppressHydrationWarning
         className='font-sans antialiased text-gray-900 bg-white dark:bg-[#0a0a0a] dark:text-gray-100 min-h-screen overflow-x-hidden'
+        data-html2canvas-ignore='true'
       >
         <Script
           id='strip-injected-extension-attributes'
@@ -97,6 +98,7 @@ export default function RootLayout({
           defaultTheme='system'
           enableSystem
           disableTransitionOnChange
+          storageKey='portfolio-theme'
         >
           {children}
         </ThemeProvider>
