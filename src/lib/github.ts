@@ -54,14 +54,19 @@ function calendarRange() {
     Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()),
   );
   const start = new Date(endDate);
-  start.setUTCDate(start.getUTCDate() - 364 - start.getUTCDay());
+  start.setUTCFullYear(start.getUTCFullYear() - 1);
+  // Align to the Sunday of that week so rows start at the week's first day
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
 
   return { start, end: endDate };
 }
 
 function emptyDays() {
-  const { start } = calendarRange();
-  return Array.from({ length: 371 }, (_, index) => {
+  const { start, end } = calendarRange();
+  const length =
+    Math.round((end.getTime() - start.getTime()) / 86_400_000) + 1;
+
+  return Array.from({ length }, (_, index) => {
     const date = new Date(start);
     date.setUTCDate(start.getUTCDate() + index);
     return { date: dateKey(date), count: 0, level: 0 };
@@ -97,10 +102,15 @@ async function fetchGitHubProfile(username: string) {
   }
 }
 
-function parseContributionCalendar(html: string) {
+type ParsedCalendar = {
+  days: GitHubDay[];
+  totalContributions: number | null;
+};
+
+function parseContributionCalendar(html: string): ParsedCalendar {
   const days: GitHubDay[] = [];
   const totalMatch = html.match(
-    /([\d,]+)\s+contributions?\s+in\s+the\s+last\s+year/i,
+    /([\d,]+)\s+contributions?\s+in\s+(?:the\s+last\s+year|\d{4})/i,
   );
   const totalContributions = totalMatch
     ? Number(totalMatch[1].replace(/,/g, ''))
@@ -134,7 +144,7 @@ function parseContributionCalendar(html: string) {
   };
 }
 
-async function fetchContributionCalendar(username: string) {
+async function fetchContributionCalendar(username: string): Promise<ParsedCalendar | null> {
   const { start, end } = calendarRange();
   const params = new URLSearchParams({
     from: dateKey(start),
@@ -211,13 +221,17 @@ export async function getGitHubStats(
     fetchGitHubProfile(username),
     fetchContributionCalendar(username),
   ]);
-  const days =
-    contributionCalendar?.days && contributionCalendar.days.length > 0
-      ? contributionCalendar.days
-      : daysFromEvents(await fetchPublicEvents(username));
+  let mergedDays: GitHubDay[];
+  if (contributionCalendar?.days && contributionCalendar.days.length > 0) {
+    const byDate = new Map(contributionCalendar.days.map((d) => [d.date, d]));
+    mergedDays = emptyDays().map((empty) => byDate.get(empty.date) ?? empty);
+  } else {
+    mergedDays = daysFromEvents(await fetchPublicEvents(username));
+  }
+
   const totalContributions =
     contributionCalendar?.totalContributions ??
-    days.reduce((total, day) => total + day.count, 0);
+    mergedDays.reduce((total, day) => total + day.count, 0);
 
   return {
     username: profile?.login ?? username,
@@ -227,6 +241,6 @@ export async function getGitHubStats(
     followers: profile?.followers ?? 0,
     following: profile?.following ?? 0,
     totalContributions,
-    days,
+    days: mergedDays,
   };
 }
