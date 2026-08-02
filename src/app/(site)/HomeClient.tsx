@@ -151,7 +151,8 @@ export default function HomeClient({
               download
               className='inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-gray-900 dark:bg-gray-100 text-white dark:text-black border border-gray-900 dark:border-gray-100 text-xs font-medium hover:opacity-90 transition-opacity'
             >
-              Download CV <FileDown className='w-3 h-3' />
+              {locale === 'id' ? 'Unduh CV' : 'Download CV'}{' '}
+              <FileDown className='w-3 h-3' />
             </a>
           )}
         </div>
@@ -223,6 +224,8 @@ export default function HomeClient({
         </Link>
       </motion.section>
 
+      <GitHubActivity stats={githubStats} />
+
       {/* Stack Section */}
       <motion.section
         variants={containerVariants}
@@ -247,8 +250,6 @@ export default function HomeClient({
           ))}
         </div>
       </motion.section>
-
-      <GitHubActivity stats={githubStats} />
 
       {/* Projects Section */}
       <motion.section

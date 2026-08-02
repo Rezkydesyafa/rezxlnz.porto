@@ -8,22 +8,19 @@ import {
   MessageSquare,
   Plus,
   Database,
-  Eye,
-  Users,
   BarChart3,
-  ExternalLink,
 } from 'lucide-react';
 import { isAdminConfigured } from '@/lib/supabase/admin';
 import { getDashboardStats } from '@/lib/admin/queries';
-import {
-  getWebAnalyticsSummary,
-  isVercelAnalyticsConfigured,
-  type WebAnalyticsSummary,
-} from '@/lib/vercel-analytics';
+import { getWebAnalyticsReport, isVercelAnalyticsConfigured, type AnalyticsRange } from '@/lib/vercel-analytics';
+import AnalyticsDashboard from '@/components/admin/AnalyticsDashboard';
 
 export const dynamic = 'force-dynamic';
 
-const numberFormatter = new Intl.NumberFormat('en-US');
+function validateRange(value: string | undefined): AnalyticsRange {
+  if (value === '7d' || value === '30d' || value === '90d') return value;
+  return '30d';
+}
 
 function StatCard({
   label,
@@ -51,69 +48,14 @@ function StatCard({
   );
 }
 
-function AnalyticsPanel({ analytics }: { analytics: WebAnalyticsSummary }) {
-  const maxViews = Math.max(...analytics.days.map((day) => day.pageViews), 1);
+export default async function AdminDashboard({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | undefined>>;
+}) {
+  const params = await searchParams;
+  const range = validateRange(params.days);
 
-  return (
-    <section className='flex flex-col gap-4'>
-      <div className='flex items-end justify-between gap-4'>
-        <div>
-          <h2 className='text-lg font-semibold text-gray-900 dark:text-gray-50'>
-            Website analytics
-          </h2>
-          <p className='mt-1 text-xs text-gray-500 dark:text-gray-400'>
-            Production traffic over the last 30 days
-          </p>
-        </div>
-        <a
-          href='https://vercel.com/dashboard'
-          target='_blank'
-          rel='noreferrer'
-          className='inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 transition-colors hover:text-gray-900 dark:hover:text-gray-100'
-        >
-          Open Vercel <ExternalLink className='h-3.5 w-3.5' />
-        </a>
-      </div>
-
-      <div className='grid gap-4 lg:grid-cols-[220px_220px_minmax(0,1fr)]'>
-        <StatCard label='Visitors' value={analytics.visitors} icon={Users} />
-        <StatCard label='Page views' value={analytics.pageViews} icon={Eye} />
-        <div className='rounded-xl border border-gray-200 bg-white p-5 dark:border-gray-800 dark:bg-[#111]'>
-          <div className='mb-4 flex items-center justify-between'>
-            <div className='flex items-center gap-2 text-sm font-medium text-gray-700 dark:text-gray-200'>
-              <BarChart3 className='h-4 w-4 text-gray-400' /> Daily page views
-            </div>
-            <span className='text-xs tabular-nums text-gray-400'>
-              {numberFormatter.format(analytics.pageViews)} total
-            </span>
-          </div>
-          {analytics.days.length > 0 ? (
-            <div className='flex h-20 items-end gap-1' aria-label='Daily page views chart'>
-              {analytics.days.map((day) => (
-                <div
-                  key={day.date}
-                  className='group relative flex h-full min-w-0 flex-1 items-end'
-                  title={`${new Date(day.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}: ${numberFormatter.format(day.pageViews)} page views`}
-                >
-                  <div
-                    className='w-full min-h-0.5 rounded-sm bg-gray-300 transition-colors group-hover:bg-gray-900 dark:bg-gray-700 dark:group-hover:bg-gray-100'
-                    style={{ height: `${Math.max((day.pageViews / maxViews) * 100, 2)}%` }}
-                  />
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className='flex h-20 items-center justify-center text-xs text-gray-400'>
-              No production visits recorded yet.
-            </div>
-          )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-export default async function AdminDashboard() {
   if (!isAdminConfigured()) {
     return (
       <div className='flex flex-col gap-6'>
@@ -152,7 +94,7 @@ export default async function AdminDashboard() {
     pendingComments: 0,
   };
   let loadError: string | null = null;
-  let analytics: WebAnalyticsSummary | null = null;
+  let analytics: Awaited<ReturnType<typeof getWebAnalyticsReport>> | null = null;
   let analyticsError: string | null = null;
 
   try {
@@ -164,7 +106,7 @@ export default async function AdminDashboard() {
 
   if (isVercelAnalyticsConfigured()) {
     try {
-      analytics = await getWebAnalyticsSummary();
+      analytics = await getWebAnalyticsReport(range);
     } catch (e) {
       analyticsError =
         e instanceof Error ? e.message : 'Failed to load Vercel Analytics.';
@@ -209,7 +151,7 @@ export default async function AdminDashboard() {
       </div>
 
       {analytics ? (
-        <AnalyticsPanel analytics={analytics} />
+        <AnalyticsDashboard report={analytics} currentRange={range} />
       ) : (
         <section className='rounded-xl border border-dashed border-gray-300 bg-white/50 p-5 dark:border-gray-700 dark:bg-[#111]/50'>
           <div className='flex items-start gap-3'>

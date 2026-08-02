@@ -4,7 +4,7 @@ import { createAdminClient } from '@/lib/supabase/admin';
 
 const BUCKET = 'portfolio-media';
 
-const ALLOWED = [
+const ALLOWED_IMAGES = [
   'image/png',
   'image/jpeg',
   'image/jpg',
@@ -17,6 +17,7 @@ const ALLOWED_FOLDERS = new Set([
   'writings',
   'achievements',
   'uses',
+  'resume',
   'misc',
 ]);
 const ALLOWED_DELETE_FOLDERS = new Set([...ALLOWED_FOLDERS, 'seed']);
@@ -55,9 +56,17 @@ export async function POST(request: Request) {
   if (!ALLOWED_FOLDERS.has(folder)) {
     return NextResponse.json({ error: 'Invalid folder' }, { status: 400 });
   }
-  if (!ALLOWED.includes(file.type)) {
+  const isResume = folder === 'resume';
+  if (isResume) {
+    if (file.type !== 'application/pdf' || !file.name.toLowerCase().endsWith('.pdf')) {
+      return NextResponse.json(
+        { error: 'Resume must be a PDF file' },
+        { status: 400 },
+      );
+    }
+  } else if (!ALLOWED_IMAGES.includes(file.type)) {
     return NextResponse.json(
-      { error: `Unsupported file type: ${file.type}` },
+      { error: `Unsupported image type: ${file.type}` },
       { status: 400 },
     );
   }
@@ -68,13 +77,27 @@ export async function POST(request: Request) {
     );
   }
 
+  const buffer = Buffer.from(await file.arrayBuffer());
+  if (isResume && buffer.subarray(0, 5).toString('ascii') !== '%PDF-') {
+    return NextResponse.json(
+      { error: 'The selected file is not a valid PDF' },
+      { status: 400 },
+    );
+  }
+
   const supabase = createAdminClient();
   const path = `${folder}/${Date.now()}-${sanitize(file.name)}`;
-  const buffer = Buffer.from(await file.arrayBuffer());
+  const options: Parameters<ReturnType<typeof supabase.storage.from>['upload']>[2] = {
+    contentType: file.type,
+    upsert: false,
+    ...(isResume && {
+      headers: {
+        contentDisposition: `attachment; filename="${sanitize(file.name)}"`,
+      },
+    }),
+  } as typeof options;
 
-  const { error } = await supabase.storage
-    .from(BUCKET)
-    .upload(path, buffer, { contentType: file.type, upsert: false });
+  const { error } = await supabase.storage.from(BUCKET).upload(path, buffer, options);
 
   if (error) {
     return NextResponse.json({ error: error.message }, { status: 500 });
