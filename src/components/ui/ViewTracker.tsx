@@ -1,22 +1,26 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
-/**
- * Fire-and-forget view counter. Renders nothing.
- *
- * Pings /api/views once after mount. A per-session guard (sessionStorage)
- * stops the count inflating when the same visitor revisits a page within the
- * same tab session. Failures are swallowed — analytics must never break a page.
- */
+type ViewTable = 'projects' | 'writings';
+
 export default function ViewTracker({
   table,
   id,
+  initialViews,
+  locale,
+  suffix,
+  className,
 }: {
-  table: 'projects' | 'writings';
+  table: ViewTable;
   id: string;
+  initialViews: number;
+  locale: string;
+  suffix?: string;
+  className?: string;
 }) {
   const sent = useRef(false);
+  const [views, setViews] = useState(initialViews);
 
   useEffect(() => {
     if (sent.current || !id) return;
@@ -25,18 +29,35 @@ export default function ViewTracker({
     const key = `viewed:${table}:${id}`;
     try {
       if (sessionStorage.getItem(key)) return;
-      sessionStorage.setItem(key, '1');
     } catch {
-      // sessionStorage may be unavailable (private mode) — proceed anyway.
+      // sessionStorage may be unavailable; the server request can still proceed.
     }
 
-    fetch('/api/views', {
+    void fetch('/api/views', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ table, id }),
       keepalive: true,
-    }).catch(() => {});
+    })
+      .then(async (response) => {
+        if (!response.ok) return;
+        const result = (await response.json()) as { views?: number };
+        if (typeof result.views !== 'number') return;
+
+        setViews(result.views);
+        try {
+          sessionStorage.setItem(key, '1');
+        } catch {
+          // The displayed count can still update without session storage.
+        }
+      })
+      .catch(() => {});
   }, [table, id]);
 
-  return null;
+  return (
+    <span className={className}>
+      {views.toLocaleString(locale)}
+      {suffix}
+    </span>
+  );
 }

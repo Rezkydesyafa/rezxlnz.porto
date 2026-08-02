@@ -1,5 +1,8 @@
 import { NextResponse } from 'next/server';
-import { createAdminClient, isAdminConfigured } from '@/lib/supabase/admin';
+import {
+  createAdminClient,
+  isServiceRoleConfigured,
+} from '@/lib/supabase/admin';
 
 const ALLOWED_TABLES = new Set(['projects', 'writings']);
 const UUID_RE =
@@ -13,9 +16,11 @@ const UUID_RE =
  * increment lives in the `increment_view_count` SQL function.
  */
 export async function POST(request: Request) {
-  if (!isAdminConfigured()) {
-    // No service role configured — silently no-op so the UI still works.
-    return NextResponse.json({ ok: false }, { status: 200 });
+  if (!isServiceRoleConfigured()) {
+    return NextResponse.json(
+      { error: 'View tracking is not configured' },
+      { status: 503 },
+    );
   }
 
   let body: { table?: string; id?: string };
@@ -38,9 +43,9 @@ export async function POST(request: Request) {
     });
     if (error) throw error;
     return NextResponse.json({ ok: true, views: data ?? null });
-  } catch (e) {
+  } catch {
     return NextResponse.json(
-      { error: e instanceof Error ? e.message : 'Failed' },
+      { error: 'Failed to update view count' },
       { status: 500 },
     );
   }

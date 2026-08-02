@@ -109,7 +109,6 @@ export default async function WritingPage({
 
   return (
     <div className='flex flex-col lg:flex-row gap-12 lg:gap-24 pb-20'>
-      <ViewTracker table='writings' id={writing.id} />
       {/* Main Content */}
       <article className='flex-1 max-w-3xl flex flex-col'>
         <div className='flex flex-col gap-6 mb-12'>
@@ -127,8 +126,13 @@ export default async function WritingPage({
               {typeof writing.view_count === 'number' && (
                 <span className='inline-flex items-center gap-1.5 text-[10px] font-mono tracking-widest uppercase text-gray-400 dark:text-gray-500'>
                   <Eye className='w-3 h-3' />
-                  {writing.view_count.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}{' '}
-                  {t.writingDetail.views}
+                  <ViewTracker
+                    table='writings'
+                    id={writing.id}
+                    initialViews={writing.view_count}
+                    locale={locale === 'id' ? 'id-ID' : 'en-US'}
+                    suffix={` ${t.writingDetail.views}`}
+                  />
                 </span>
               )}
             </div>

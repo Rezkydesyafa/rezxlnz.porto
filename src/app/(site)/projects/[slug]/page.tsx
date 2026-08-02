@@ -77,7 +77,6 @@ export default async function ProjectPage({
 
   return (
     <article className='flex flex-col lg:flex-row gap-12 lg:gap-16 pb-20 w-full overflow-hidden'>
-      <ViewTracker table='projects' id={project.id} />
       {/* Main Content */}
       <div className='flex-1 max-w-2xl w-full min-w-0 flex flex-col gap-10'>
         <div className='flex flex-col gap-3'>
@@ -164,7 +163,12 @@ export default async function ProjectPage({
                   </span>
                   <span className='inline-flex items-center justify-end gap-1.5 text-xs font-medium text-gray-900 dark:text-gray-100'>
                     <Eye className='w-3 h-3 opacity-60' />
-                    {project.view_count.toLocaleString(locale === 'id' ? 'id-ID' : 'en-US')}
+                    <ViewTracker
+                      table='projects'
+                      id={project.id}
+                      initialViews={project.view_count}
+                      locale={locale === 'id' ? 'id-ID' : 'en-US'}
+                    />
                   </span>
                 </div>
               )}
