@@ -1,6 +1,6 @@
 /**
  * Runtime Supabase setup check. This validates the environment and the schema
- * expected by migrations 0001-0008; it does not run migrations.
+ * expected by migrations 0001-0012; it does not run migrations.
  */
 import fs from 'fs';
 import path from 'path';
@@ -35,6 +35,13 @@ for (const name of requiredEnv) {
   if (!present) failed = true;
 }
 
+const aiEncryptionKey = process.env.AI_SETTINGS_ENCRYPTION_KEY?.trim() ?? '';
+console.log(
+  `AI_SETTINGS_ENCRYPTION_KEY: ${
+    aiEncryptionKey.length >= 32 ? 'OK' : 'MISSING/TOO SHORT (required when AI is enabled)'
+  }`,
+);
+
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !serviceKey) {
@@ -56,6 +63,10 @@ const tables = {
     'resume_education', 'resume_skill_groups', 'resume_ats_keywords',
     'resume_linkedin_about', 'resume_github_suggestions', 'resume_sections',
     'resume_profiles',
+  ],
+  ai_chatbot_settings: [
+    'id', 'enabled', 'provider', 'model', 'base_url', 'encrypted_api_key',
+    'system_prompt', 'temperature', 'created_at', 'updated_at',
   ],
   stack_items: ['id', 'label', 'sort_order', 'published'],
   experiences: ['id', 'company', 'role', 'status', 'date_label', 'description', 'responsibilities', 'sort_order', 'is_featured', 'published'],

@@ -174,6 +174,7 @@ export function AiAssistantCard({
   onReset,
   onClose,
   onSubmit,
+  submitting = false,
 }: {
   copy: ChatbotCopy;
   messages: AiAssistantMessage[];
@@ -188,6 +189,7 @@ export function AiAssistantCard({
   onReset: () => void;
   onClose: () => void;
   onSubmit: FormEventHandler<HTMLFormElement>;
+  submitting?: boolean;
 }) {
   const isIntroduction = messages.length === 1;
 
@@ -317,7 +319,7 @@ export function AiAssistantCard({
               type='submit'
               size='icon'
               className='absolute bottom-3 right-3 size-8'
-              disabled={!input.trim()}
+              disabled={!input.trim() || submitting}
               aria-label={copy.sendLabel}
             >
               <Send aria-hidden='true' className='size-4' />

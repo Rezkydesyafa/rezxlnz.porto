@@ -54,9 +54,7 @@ function calendarRange() {
     Date.UTC(end.getUTCFullYear(), end.getUTCMonth(), end.getUTCDate()),
   );
   const start = new Date(endDate);
-  start.setUTCFullYear(start.getUTCFullYear() - 1);
-  // Align to the Sunday of that week so rows start at the week's first day
-  start.setUTCDate(start.getUTCDate() - start.getUTCDay());
+  start.setUTCDate(start.getUTCDate() - start.getUTCDay() - 52 * 7);
 
   return { start, end: endDate };
 }
@@ -145,15 +143,9 @@ function parseContributionCalendar(html: string): ParsedCalendar {
 }
 
 async function fetchContributionCalendar(username: string): Promise<ParsedCalendar | null> {
-  const { start, end } = calendarRange();
-  const params = new URLSearchParams({
-    from: dateKey(start),
-    to: dateKey(end),
-  });
-
   try {
     const response = await fetch(
-      `https://github.com/users/${encodeURIComponent(username)}/contributions?${params.toString()}`,
+      `https://github.com/users/${encodeURIComponent(username)}/contributions`,
       {
         headers: {
           Accept: 'text/html',
