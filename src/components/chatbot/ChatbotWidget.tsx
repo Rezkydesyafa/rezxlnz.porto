@@ -363,7 +363,9 @@ export default function ChatbotWidget({
   const [messages, setMessages] = useState<ChatMessage[]>(() =>
     initialMessages(copy),
   );
+  const [requestPending, setRequestPending] = useState(false);
   const bodyRef = useRef<HTMLDivElement>(null);
+  const requestController = useRef<AbortController | null>(null);
   const responseTimers = useRef({
     timeouts: new Set<number>(),
     intervals: new Set<number>(),
@@ -401,6 +403,7 @@ export default function ChatbotWidget({
       timers.intervals.forEach((timer) =>
         window.clearInterval(timer),
       );
+      requestController.current?.abort();
     };
   }, []);
 
@@ -409,18 +412,23 @@ export default function ChatbotWidget({
     responseTimers.current.intervals.forEach((timer) => window.clearInterval(timer));
     responseTimers.current.timeouts.clear();
     responseTimers.current.intervals.clear();
+    requestController.current?.abort();
+    requestController.current = null;
+    setRequestPending(false);
   };
 
-  const queueResponse = (userText: string, response: ChatbotResponse) => {
+  const queueResponse = (
+    userText: string,
+    response: ChatbotResponse,
+    includeUserMessage = true,
+  ) => {
     const botMessageId = messageId();
 
     setMessages((prev) => [
       ...prev,
-      {
-        id: messageId(),
-        role: 'user',
-        text: userText,
-      },
+      ...(includeUserMessage
+        ? [{ id: messageId(), role: 'user' as const, text: userText }]
+        : []),
       {
         id: botMessageId,
         role: 'bot',
@@ -467,10 +475,10 @@ export default function ChatbotWidget({
     queueResponse(userText ?? response.title, response);
   };
 
-  const sendQuestion = (event: FormEvent<HTMLFormElement>) => {
+  const sendQuestion = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const question = input.trim();
-    if (!question) return;
+    if (!question || requestPending) return;
 
     const key = matchResponseKey(question, copy);
     setInput('');
@@ -480,10 +488,51 @@ export default function ChatbotWidget({
       return;
     }
 
-    queueResponse(question, {
-      title: 'Fallback',
-      message: copy.fallback,
-    });
+    const botMessageId = messageId();
+    const recentHistory = messages
+      .filter((message) => message.text && !message.thinking && message.id !== 'welcome')
+      .slice(-8)
+      .map((message) => ({
+        role: message.role === 'bot' ? 'assistant' : 'user',
+        content: message.text,
+      }));
+
+    setMessages((previous) => [
+      ...previous,
+      { id: messageId(), role: 'user', text: question },
+      { id: botMessageId, role: 'bot', text: '', thinking: true },
+    ]);
+    const controller = new AbortController();
+    requestController.current = controller;
+    setRequestPending(true);
+
+    try {
+      const response = await fetch('/api/chat', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ message: question, locale, history: recentHistory }),
+        signal: controller.signal,
+      });
+      const payload = (await response.json()) as { answer?: string };
+      if (!response.ok || !payload.answer?.trim()) throw new Error('AI unavailable');
+
+      setMessages((previous) =>
+        previous.filter((message) => message.id !== botMessageId),
+      );
+      queueResponse('', { title: 'AI', message: payload.answer.trim() }, false);
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') return;
+      setMessages((previous) =>
+        previous.map((message) =>
+          message.id === botMessageId
+            ? { ...message, text: copy.fallback, thinking: false }
+            : message,
+        ),
+      );
+    } finally {
+      if (requestController.current === controller) requestController.current = null;
+      setRequestPending(false);
+    }
   };
 
   const resetConversation = () => {
@@ -493,7 +542,7 @@ export default function ChatbotWidget({
   };
 
   return (
-    <div className='fixed bottom-4 right-4 z-[90] flex flex-col items-end sm:bottom-5 sm:right-5'>
+    <div className='fixed bottom-4 right-4 z-90 flex flex-col items-end sm:bottom-5 sm:right-5'>
       <AnimatePresence>
         {open && (
           <motion.section
@@ -518,6 +567,7 @@ export default function ChatbotWidget({
               onReset={resetConversation}
               onClose={() => setOpen(false)}
               onSubmit={sendQuestion}
+              submitting={requestPending}
             />
           </motion.section>
         )}

@@ -1,6 +1,8 @@
 import 'server-only';
 
 import { createAdminClient } from '@/lib/supabase/admin';
+import { DEFAULT_AI_SETTINGS } from '@/lib/ai/types';
+import type { AiChatbotSettingsRow, AiChatbotSettingsView } from '@/lib/ai/types';
 import type {
   Project,
   ProjectImage,
@@ -215,6 +217,33 @@ export async function getSiteSettingsAdmin(): Promise<SiteSettings | null> {
     .maybeSingle();
   throwQueryError('site_settings', error);
   return (data as SiteSettings) ?? null;
+}
+
+export async function getAiChatbotSettingsRow(): Promise<AiChatbotSettingsRow | null> {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from('ai_chatbot_settings')
+    .select('*')
+    .eq('id', true)
+    .maybeSingle();
+  throwQueryError('ai_chatbot_settings', error);
+  return (data as AiChatbotSettingsRow) ?? null;
+}
+
+export async function getAiChatbotSettingsAdmin(): Promise<AiChatbotSettingsView> {
+  const row = await getAiChatbotSettingsRow();
+  if (!row) return DEFAULT_AI_SETTINGS;
+
+  return {
+    enabled: row.enabled,
+    provider: row.provider,
+    model: row.model,
+    baseUrl: row.base_url ?? '',
+    systemPrompt: row.system_prompt ?? '',
+    temperature: row.temperature,
+    hasApiKey: Boolean(row.encrypted_api_key),
+    apiKeyHint: row.encrypted_api_key ? '••••••••' : null,
+  };
 }
 
 export async function listUsesAdmin(): Promise<UsesGroup[]> {

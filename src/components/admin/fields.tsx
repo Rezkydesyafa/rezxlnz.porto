@@ -15,6 +15,9 @@ export function TextInput({
   required,
   type = 'text',
   hint,
+  min,
+  max,
+  step,
   onChange,
   value,
 }: {
@@ -25,6 +28,9 @@ export function TextInput({
   required?: boolean;
   type?: string;
   hint?: string;
+  min?: number;
+  max?: number;
+  step?: number;
   onChange?: (v: string) => void;
   value?: string;
 }) {
@@ -42,6 +48,9 @@ export function TextInput({
         value={value}
         placeholder={placeholder}
         required={required}
+        min={min}
+        max={max}
+        step={step}
         onChange={onChange ? (e) => onChange(e.target.value) : undefined}
         className={inputCls}
       />

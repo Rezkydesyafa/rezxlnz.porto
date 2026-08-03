@@ -3,6 +3,10 @@
 import { revalidatePath, updateTag } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createAdminClient } from '@/lib/supabase/admin';
+import { encryptAiSecret } from '@/lib/ai/encryption';
+import { generateAiAnswer } from '@/lib/ai/chat';
+import { normalizeOpenAiBaseUrl } from '@/lib/ai/providers/openai-compatible';
+import type { AiChatbotSettingsRow, AiProvider } from '@/lib/ai/types';
 import {
   normalizeResumeEducation,
   normalizeResumeProfiles,
@@ -714,6 +718,117 @@ export async function saveSiteSettings(formData: FormData) {
   revalidatePath('/admin/resume');
   revalidatePath('/admin/settings');
   revalidatePath('/admin/uses');
+}
+
+// -----------------------------------------------------------------
+// AI chatbot settings (private, encrypted)
+// -----------------------------------------------------------------
+
+function parseAiSettings(formData: FormData) {
+  const providerValue = str(formData, 'provider');
+  const provider: AiProvider = providerValue === 'custom' ? 'custom' : 'gemini';
+  const model = str(formData, 'model');
+  if (!model || model.length > 120) throw new Error('A valid model is required.');
+
+  const baseUrl = str(formData, 'base_url');
+  if (provider === 'custom') {
+    if (!baseUrl) throw new Error('Custom provider base URL is required.');
+    normalizeOpenAiBaseUrl(baseUrl);
+  }
+
+  const temperatureValue = Number(formData.get('temperature') ?? 0.4);
+  if (!Number.isFinite(temperatureValue) || temperatureValue < 0 || temperatureValue > 1) {
+    throw new Error('Temperature must be between 0 and 1.');
+  }
+
+  const systemPrompt = str(formData, 'system_prompt');
+  if (systemPrompt && systemPrompt.length > 4000) {
+    throw new Error('System prompt is too long.');
+  }
+
+  return {
+    enabled: bool(formData, 'enabled'),
+    provider,
+    model,
+    base_url: provider === 'custom' ? baseUrl : null,
+    system_prompt: systemPrompt,
+    temperature: temperatureValue,
+  };
+}
+
+async function currentAiSettings() {
+  const supabase = createAdminClient();
+  const { data, error } = await supabase
+    .from('ai_chatbot_settings')
+    .select('*')
+    .eq('id', true)
+    .maybeSingle();
+  if (error) throw new Error(error.message);
+  return (data as AiChatbotSettingsRow | null) ?? null;
+}
+
+export async function saveAiChatbotSettings(formData: FormData) {
+  await assertAdmin();
+  const supabase = createAdminClient();
+  const existing = await currentAiSettings();
+  const apiKey = str(formData, 'api_key');
+  if (apiKey && apiKey.length > 1000) throw new Error('API key is too long.');
+
+  const encryptedApiKey = apiKey
+    ? encryptAiSecret(apiKey)
+    : existing?.encrypted_api_key ?? null;
+  const parsed = parseAiSettings(formData);
+  if (parsed.enabled && !encryptedApiKey) {
+    throw new Error('Enter an API key before enabling AI.');
+  }
+
+  const { error } = await supabase.from('ai_chatbot_settings').upsert({
+    id: true,
+    ...parsed,
+    encrypted_api_key: encryptedApiKey,
+  });
+  if (error) throw new Error(error.message);
+  revalidatePath('/admin/settings');
+}
+
+export interface AiConnectionTestState {
+  ok?: boolean;
+  message?: string;
+}
+
+export async function testAiChatbotProvider(
+  _previous: AiConnectionTestState,
+  formData: FormData,
+): Promise<AiConnectionTestState> {
+  await assertAdmin();
+  try {
+    const existing = await currentAiSettings();
+    const apiKey = str(formData, 'api_key');
+    const encryptedApiKey = apiKey
+      ? encryptAiSecret(apiKey)
+      : existing?.encrypted_api_key ?? null;
+    if (!encryptedApiKey) return { message: 'Enter an API key before testing.' };
+
+    const parsed = parseAiSettings(formData);
+    await generateAiAnswer(
+      {
+        id: true,
+        ...parsed,
+        enabled: true,
+        encrypted_api_key: encryptedApiKey,
+      },
+      [{ role: 'user', content: 'Reply with exactly: OK' }],
+      'You are a connection test. Reply with exactly OK.',
+    );
+    return { ok: true, message: 'Connection successful.' };
+  } catch (error) {
+    return {
+      message:
+        error instanceof Error && error.message === 'configuration'
+          ? 'Provider configuration is invalid.'
+          : 'Connection failed. Check the key, model, URL, and provider quota.',
+    };
+  }
 }
 
 // -----------------------------------------------------------------

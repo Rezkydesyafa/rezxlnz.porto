@@ -39,6 +39,12 @@ export interface SiteSettings {
   resume_profiles: ResumeProfile[];
 }
 
+export type {
+  AiChatbotSettingsRow,
+  AiChatbotSettingsView,
+  AiProvider,
+} from '@/lib/ai/types';
+
 export interface SkillGroup {
   category: string;
   details: string;
