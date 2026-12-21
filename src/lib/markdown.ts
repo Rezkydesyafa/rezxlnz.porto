@@ -11,14 +11,59 @@ export function slugifyHeading(text: string): string {
     .replace(/\s+/g, '-');
 }
 
+function isSafeRenderedHref(href: string | null | undefined): boolean {
+  if (!href) return false;
+  const trimmed = href.trim();
+  if (trimmed.startsWith('/') || trimmed.startsWith('#')) {
+    return !trimmed.startsWith('//');
+  }
+  try {
+    const parsed = new URL(trimmed);
+    return (
+      parsed.protocol === 'https:' ||
+      parsed.protocol === 'http:' ||
+      parsed.protocol === 'mailto:'
+    );
+  } catch {
+    return false;
+  }
+}
+
+function escapeAttr(value: string): string {
+  return value
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
 function createMarked() {
   const marked = new Marked({ gfm: true, breaks: false });
 
-  // Add id attributes to headings so the ToC anchors resolve.
+  // Add id attributes to headings so the ToC anchors resolve,
+  // strip raw HTML blocks, and neutralize unsafe link/image protocols.
   marked.use({
     renderer: {
       html({ text }) {
         return text.trim() ? '' : text;
+      },
+      link({ href, title, tokens }) {
+        const text = this.parser.parseInline(tokens);
+        if (!isSafeRenderedHref(href)) {
+          return text;
+        }
+        const safeHref = escapeAttr(href.trim());
+        const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
+        return `<a href="${safeHref}"${titleAttr}>${text}</a>`;
+      },
+      image({ href, title, text }) {
+        if (!isSafeRenderedHref(href)) {
+          return '';
+        }
+        const safeSrc = escapeAttr(href.trim());
+        const safeAlt = escapeAttr(text ?? '');
+        const titleAttr = title ? ` title="${escapeAttr(title)}"` : '';
+        return `<img src="${safeSrc}" alt="${safeAlt}"${titleAttr} />`;
       },
       heading({ tokens, depth }) {
         const text = this.parser.parseInline(tokens);
@@ -36,7 +81,7 @@ function createMarked() {
 
 /**
  * Render markdown to an HTML string.
- * Raw HTML is stripped before output; markdown syntax still renders normally.
+ * Raw HTML is stripped and unsafe link/image protocols are neutralized.
  */
 export function renderMarkdown(markdown: string): string {
   if (!markdown) return '';
