@@ -17,6 +17,7 @@ const navItems = [
   { name: 'Uses', path: '/admin/uses' },
   { name: 'Messages', path: '/admin/messages' },
   { name: 'Comments', path: '/admin/comments' },
+  { name: 'MCP Reviews', path: '/admin/reviews' },
   { name: 'Media', path: '/admin/media' },
   { name: 'Settings', path: '/admin/settings' },
 ];

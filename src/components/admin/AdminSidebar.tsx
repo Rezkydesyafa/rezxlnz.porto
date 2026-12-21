@@ -15,6 +15,7 @@ import {
   ImageIcon,
   Mail,
   MessageSquare,
+  GitPullRequest,
   Settings,
   ExternalLink,
 } from 'lucide-react';
@@ -31,6 +32,7 @@ const navItems = [
   { name: 'Uses', path: '/admin/uses', icon: Wrench },
   { name: 'Messages', path: '/admin/messages', icon: Mail },
   { name: 'Comments', path: '/admin/comments', icon: MessageSquare },
+  { name: 'MCP Reviews', path: '/admin/reviews', icon: GitPullRequest },
   { name: 'Media', path: '/admin/media', icon: ImageIcon },
   { name: 'Settings', path: '/admin/settings', icon: Settings },
 ];
