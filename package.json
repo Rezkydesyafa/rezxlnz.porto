@@ -7,6 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/mcp-signing.test.ts tests/mcp-service.test.ts",
+    "test:security": "node --test tests/mcp-signing.test.ts",
+    "test:integration": "node --test tests/mcp-service.test.ts",
     "seed": "node scripts/seed.mjs",
     "check:setup": "node scripts/check-setup.mjs"
   },
@@ -28,7 +32,8 @@
     "next-themes": "^0.4.6",
     "react": "19.2.3",
     "react-dom": "19.2.3",
-    "tailwind-merge": "^3.5.0"
+    "tailwind-merge": "^3.5.0",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@tailwindcss/postcss": "^4",

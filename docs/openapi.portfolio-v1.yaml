@@ -1,0 +1,295 @@
+openapi: 3.1.0
+info:
+  title: Portfolio CMS MCP Integration API
+  version: 1.0.0
+  description: |
+    Protected server-to-server REST API exposed by `rezxlnz.porto` under `/api/mcp/v1`
+    for consumption exclusively by `rezky-mcp`.
+
+    Every request must be signed with `MCP-HMAC-SHA256-V1` headers including key ID,
+    timestamp, nonce, request ID, verified principal, scopes, canonical path+query,
+    SHA-256 request body hash, and exact API audience.
+
+    Field mapping to Supabase CMS tables:
+    - Writing `excerpt` <-> `writings.description`
+    - Project `summary` <-> `projects.description`
+servers:
+  - url: https://www.rezkydesyafa.my.id/api/mcp/v1
+    description: Production portfolio CMS (target)
+security:
+  - McpHmacAuth: []
+paths:
+  /writings:
+    get:
+      summary: List published writings
+      description: Requires scope `portfolio:read`.
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: tag
+          in: query
+          schema: { type: string, maxLength: 60 }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 128 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200':
+          description: Paginated writing summaries
+        '401': { description: Authentication or replay check failed }
+        '403': { description: Principal or scope rejected }
+  /writings/{id}:
+    get:
+      summary: Get published writing detail by UUID or slug
+      description: Requires scope `portfolio:read`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Writing detail with version }
+        '400': { description: Invalid identifier }
+        '404': { description: Writing not found }
+  /writings/drafts:
+    post:
+      summary: Create a new writing draft proposal
+      description: Requires scope `portfolio:draft`. Does not publish directly.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateWritingDraftRequest'
+      responses:
+        '201': { description: Draft proposal created }
+        '200': { description: Idempotent replay of existing proposal }
+        '400': { description: Validation failed }
+        '409': { description: Slug or idempotency conflict }
+  /writings/{id}/proposals:
+    post:
+      summary: Propose an update to a published writing
+      description: Requires scope `portfolio:draft`. Live content remains unchanged until admin approval.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeWritingUpdateRequest'
+      responses:
+        '201': { description: Update proposal created }
+        '200': { description: Idempotent replay }
+        '404': { description: Writing not found }
+        '409': { description: Version, slug, or idempotency conflict }
+  /projects:
+    get:
+      summary: List published projects
+      description: Requires scope `portfolio:read`.
+      parameters:
+        - name: query
+          in: query
+          schema: { type: string, maxLength: 120 }
+        - name: tag
+          in: query
+          schema: { type: string, maxLength: 60 }
+        - name: category
+          in: query
+          schema: { type: string, maxLength: 80 }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 128 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200': { description: Paginated project summaries }
+  /projects/{id}:
+    get:
+      summary: Get published project detail by UUID or slug
+      description: Requires scope `portfolio:read`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      responses:
+        '200': { description: Project detail with version and gallery }
+        '404': { description: Project not found }
+  /projects/drafts:
+    post:
+      summary: Create a new project draft proposal
+      description: Requires scope `portfolio:draft`. Does not publish directly.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateProjectDraftRequest'
+      responses:
+        '201': { description: Draft proposal created }
+        '200': { description: Idempotent replay }
+        '409': { description: Slug or idempotency conflict }
+  /projects/{id}/proposals:
+    post:
+      summary: Propose an update to a published project
+      description: Requires scope `portfolio:draft`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProposeProjectUpdateRequest'
+      responses:
+        '201': { description: Update proposal created }
+        '200': { description: Idempotent replay }
+        '409': { description: Version, slug, or idempotency conflict }
+  /changes:
+    get:
+      summary: List caller's own proposals
+      description: Requires scope `portfolio:read`. Scoped strictly to `x-mcp-principal`.
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [draft, in_review, rejected, applied] }
+        - name: entity_type
+          in: query
+          schema: { type: string, enum: [writing, project] }
+        - name: cursor
+          in: query
+          schema: { type: string, maxLength: 128 }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+      responses:
+        '200': { description: Scoped proposal summaries }
+  /changes/{id}:
+    get:
+      summary: Get proposal status
+      description: Requires scope `portfolio:read`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Proposal status and references }
+        '404': { description: Proposal not found }
+  /changes/{id}/preview:
+    get:
+      summary: Get before/after diff, validation report, and preview_hash
+      description: Requires scope `portfolio:read`.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200': { description: Proposal diff and validation report }
+        '404': { description: Proposal not found }
+  /changes/{id}/submit:
+    post:
+      summary: Submit a draft proposal for administrator review
+      description: Requires scope `portfolio:submit`. Does not publish content.
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [preview_hash, idempotency_key]
+              properties:
+                preview_hash:
+                  type: string
+                  pattern: '^[0-9a-f]{64}$'
+                idempotency_key:
+                  type: string
+                  minLength: 8
+                  maxLength: 128
+      responses:
+        '200': { description: Proposal moved to in_review }
+        '404': { description: Proposal not found }
+        '409': { description: Hash mismatch, stale version, or invalid state }
+components:
+  securitySchemes:
+    McpHmacAuth:
+      type: apiKey
+      in: header
+      name: x-mcp-signature
+      description: |
+        Requires headers: `x-mcp-key-id`, `x-mcp-timestamp`, `x-mcp-nonce`,
+        `x-mcp-request-id`, `x-mcp-principal`, `x-mcp-scopes`, `x-mcp-audience`,
+        `x-mcp-body-sha256`, and `x-mcp-signature`.
+  schemas:
+    CreateWritingDraftRequest:
+      type: object
+      additionalProperties: false
+      required: [title, slug, body_markdown, idempotency_key]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 160 }
+        slug: { type: string, minLength: 1, maxLength: 120, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        excerpt: { type: [string, 'null'], maxLength: 500 }
+        body_markdown: { type: string }
+        tags: { type: array, items: { type: string, maxLength: 40 }, maxItems: 20 }
+        date: { type: [string, 'null'], format: date }
+        featured: { type: boolean }
+        summary: { type: string, maxLength: 240 }
+        idempotency_key: { type: string, minLength: 8, maxLength: 128 }
+        translation_id: { type: object }
+    ProposeWritingUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [expected_version, patch, idempotency_key]
+      properties:
+        expected_version: { type: integer, minimum: 1 }
+        patch: { type: object, minProperties: 1 }
+        summary: { type: string, maxLength: 240 }
+        idempotency_key: { type: string, minLength: 8, maxLength: 128 }
+    CreateProjectDraftRequest:
+      type: object
+      additionalProperties: false
+      required: [title, slug, idempotency_key]
+      properties:
+        title: { type: string, minLength: 1, maxLength: 160 }
+        slug: { type: string, minLength: 1, maxLength: 120, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$' }
+        summary: { type: [string, 'null'], maxLength: 500 }
+        body_markdown: { type: [string, 'null'] }
+        date: { type: [string, 'null'], format: date }
+        category: { type: [string, 'null'], maxLength: 120 }
+        role: { type: [string, 'null'], maxLength: 120 }
+        tags: { type: array, items: { type: string, maxLength: 40 }, maxItems: 20 }
+        image_url: { type: [string, 'null'] }
+        github_url: { type: [string, 'null'] }
+        live_url: { type: [string, 'null'] }
+        featured: { type: boolean }
+        sort_order: { type: integer, minimum: -1000, maximum: 10000 }
+        change_summary: { type: string, maxLength: 240 }
+        idempotency_key: { type: string, minLength: 8, maxLength: 128 }
+        translation_id: { type: object }
+    ProposeProjectUpdateRequest:
+      type: object
+      additionalProperties: false
+      required: [expected_version, patch, idempotency_key]
+      properties:
+        expected_version: { type: integer, minimum: 1 }
+        patch: { type: object, minProperties: 1 }
+        summary: { type: string, maxLength: 240 }
+        idempotency_key: { type: string, minLength: 8, maxLength: 128 }

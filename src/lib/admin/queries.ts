@@ -299,12 +299,13 @@ export interface DashboardStats {
   drafts: number;
   unreadMessages: number;
   pendingComments: number;
+  pendingReviews: number;
 }
 
 export async function getDashboardStats(): Promise<DashboardStats> {
   const supabase = createAdminClient();
 
-  const [projects, writings, achievements, draftP, draftW, unread, pending] =
+  const [projects, writings, achievements, draftP, draftW, unread, pending, reviews] =
     await Promise.all([
       supabase.from('projects').select('id', { count: 'exact', head: true }),
       supabase.from('writings').select('id', { count: 'exact', head: true }),
@@ -327,6 +328,10 @@ export async function getDashboardStats(): Promise<DashboardStats> {
         .from('comments')
         .select('id', { count: 'exact', head: true })
         .eq('approved', false),
+      supabase
+        .from('content_change_proposals')
+        .select('id', { count: 'exact', head: true })
+        .eq('status', 'in_review'),
     ]);
 
   return {
@@ -336,5 +341,6 @@ export async function getDashboardStats(): Promise<DashboardStats> {
     drafts: (draftP.count ?? 0) + (draftW.count ?? 0),
     unreadMessages: unread.count ?? 0,
     pendingComments: pending.count ?? 0,
+    pendingReviews: reviews.error ? 0 : (reviews.count ?? 0),
   };
 }

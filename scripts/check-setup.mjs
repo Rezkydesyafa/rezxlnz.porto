@@ -42,6 +42,20 @@ console.log(
   }`,
 );
 
+const mcpSecret = process.env.PORTFOLIO_INTEGRATION_SECRET?.trim() ?? '';
+const mcpKeysJson = process.env.MCP_INTEGRATION_KEYS_JSON?.trim() ?? '';
+const mcpPrincipals = process.env.MCP_ALLOWED_PRINCIPALS?.trim() ?? '';
+console.log(
+  `MCP signing keys: ${
+    mcpSecret.length >= 32 || mcpKeysJson ? 'OK' : 'MISSING (required for /api/mcp/v1)'
+  }`,
+);
+console.log(
+  `MCP_ALLOWED_PRINCIPALS: ${
+    mcpPrincipals ? 'OK' : 'MISSING (required for /api/mcp/v1)'
+  }`,
+);
+
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
 if (!url || !serviceKey) {
@@ -70,9 +84,13 @@ const tables = {
   ],
   stack_items: ['id', 'label', 'sort_order', 'published'],
   experiences: ['id', 'company', 'role', 'status', 'date_label', 'description', 'responsibilities', 'sort_order', 'is_featured', 'published'],
-  projects: ['id', 'slug', 'title', 'description', 'body_markdown', 'date', 'category', 'role', 'tags', 'image_url', 'github_url', 'live_url', 'featured', 'sort_order', 'published', 'view_count'],
+  projects: ['id', 'slug', 'title', 'description', 'body_markdown', 'date', 'category', 'role', 'tags', 'image_url', 'github_url', 'live_url', 'featured', 'sort_order', 'published', 'view_count', 'version'],
   project_images: ['id', 'project_id', 'image_url', 'caption', 'sort_order'],
-  writings: ['id', 'slug', 'title', 'description', 'body_markdown', 'date', 'tags', 'featured', 'published', 'view_count'],
+  writings: ['id', 'slug', 'title', 'description', 'body_markdown', 'date', 'tags', 'featured', 'published', 'view_count', 'version'],
+  content_change_proposals: ['id', 'entity_type', 'entity_id', 'operation', 'proposed_payload', 'base_snapshot', 'base_version', 'preview_hash', 'status', 'actor_id', 'request_id', 'idempotency_key', 'request_hash', 'revalidation_status'],
+  content_revisions: ['id', 'entity_type', 'entity_id', 'version', 'snapshot', 'source', 'proposal_id', 'created_by'],
+  mcp_replay_nonces: ['key_id', 'nonce', 'request_id', 'expires_at'],
+  mcp_audit_logs: ['id', 'request_id', 'source', 'actor_id', 'action', 'status_code', 'error_code'],
   achievements: ['id', 'title', 'issuer', 'image_url', 'issued_at', 'description', 'skills', 'verify_url', 'cert_number', 'type', 'category', 'sort_order', 'published'],
   uses_groups: ['id', 'category', 'icon', 'sort_order'],
   uses_items: ['id', 'group_id', 'name', 'description', 'sort_order', 'published'],

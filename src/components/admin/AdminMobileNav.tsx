@@ -13,6 +13,7 @@ const navItems = [
   { name: 'Resume', path: '/admin/resume' },
   { name: 'Projects', path: '/admin/projects' },
   { name: 'Writings', path: '/admin/writings' },
+  { name: 'Review Queue', path: '/admin/changes' },
   { name: 'Achievements', path: '/admin/achievements' },
   { name: 'Uses', path: '/admin/uses' },
   { name: 'Messages', path: '/admin/messages' },
